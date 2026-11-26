@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雙手大腦紙本生成器｜描線・各走各的路・點點順序</title>
+<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本：鏡像描線、雙手各走各的路、雙手點點順序。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --orange:#E8552D; --amber:#F4A93C; --teal:#028090; --ink:#12343B;
+  --bg:#FFFBF5; --card:#FFFFFF; --line:#F1E4D3; --soft:#FFF3E3; --muted:#6B7B7F;
+  --font:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.6;
+  background-image:radial-gradient(circle at 12px 12px, #F7E6CF 2px, transparent 2.5px);background-size:28px 28px}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+header.hero{padding:28px 20px 18px;text-align:center}
+.hero .badge{display:inline-block;background:var(--amber);color:var(--ink);font-weight:700;border-radius:999px;padding:4px 14px;font-size:14px;letter-spacing:1px}
+.hero h1{margin:10px 0 6px;font-size:clamp(28px,5vw,44px);line-height:1.25}
+.hero h1 .l{color:var(--teal)} .hero h1 .r{color:var(--orange)}
+.hero p{margin:0 auto;max-width:760px;font-size:17px;color:#3c5257}
+.steps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px auto 0;max-width:900px}
+.steps div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 14px;font-size:15px}
+.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;margin-right:6px;font-size:14px}
+
+.wrap{display:grid;grid-template-columns:380px 1fr;gap:20px;max-width:1500px;margin:0 auto;padding:0 20px 40px;align-items:start}
+@media (max-width:960px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:960px){.panel{position:static;max-height:none}}
+.sec{margin-bottom:16px}
+.sec h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.sec h3 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--teal);color:#fff;font-size:14px}
+.games{display:grid;gap:8px}
+.game{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;cursor:pointer;transition:.15s}
+.game:hover{border-color:var(--amber)}
+.game.on{border-color:var(--orange);background:var(--soft);box-shadow:0 3px 0 var(--orange)}
+.game .ic{font-size:28px;width:44px;text-align:center}
+.game b{display:block;font-size:17px}
+.game small{color:var(--muted);font-size:13.5px;line-height:1.4;display:block}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lv{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;cursor:pointer;text-align:center;font-weight:700;font-size:18px;line-height:1.2}
+.lv small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.lv.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.lv.on small{color:#ffe9de}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:7px 6px;cursor:pointer}
+.seg button.on{border-color:var(--teal);background:#E6F4F5;font-weight:700;color:var(--teal)}
+.row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin:6px 0}
+.row label{font-size:15px;color:#33494e}
+select,input[type=text],input[type=number],textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+details{border:2px dashed var(--line);border-radius:14px;padding:6px 10px;margin-top:8px}
+details summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin:4px 0}
+.chk input{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 0}
+.colors{display:flex;gap:12px;align-items:center}
+.colors input{width:44px;height:34px;border:none;background:none;padding:0}
+.btns{display:grid;gap:8px;margin-top:6px}
+.btn{border:none;border-radius:14px;padding:12px;font-size:17px;font-weight:700;cursor:pointer;color:#fff;background:var(--teal);box-shadow:0 3px 0 #01606c}
+.btn.o{background:var(--orange);box-shadow:0 3px 0 #b8401f}
+.btn.a{background:var(--amber);color:var(--ink);box-shadow:0 3px 0 #c9861f}
+.btn.g{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn[disabled]{opacity:.6;cursor:wait}
+.upl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.upl label.f{border:2px dashed var(--amber);border-radius:10px;padding:4px 10px;cursor:pointer;font-size:14px;background:#FFF8EC}
+.upl input{display:none}
+.upl img{width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--line)}
+.upl .x{border:none;background:none;color:var(--orange);cursor:pointer;font-size:14px}
+
+.preview .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.preview .bar h2{margin:0;font-size:22px}
+.preview .bar span{color:var(--muted);font-size:15px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}
+@media (max-width:520px){.sheets{grid-template-columns:1fr}}
+.sheet{background:#fff;border-radius:16px;border:2px solid var(--line);padding:10px;box-shadow:0 4px 14px rgba(18,52,59,.06)}
+.sheet svg{width:100%;height:auto;display:block;border-radius:6px;border:1px solid #eee}
+.sheet .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--muted);gap:6px;flex-wrap:wrap}
+.sheet .meta button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;cursor:pointer;font-size:14px}
+.tips{margin-top:20px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 18px}
+.tips h3{margin:0 0 6px}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin:3px 0}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 30px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:none}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block}
+  #printArea svg{width:297mm;height:210mm;display:block;page-break-after:always;break-after:page}
+  #printArea svg:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="badge">免費列印・可編輯</span>
+  <h1><span class="l">雙手</span>大腦<span class="r">紙本</span>生成器</h1>
+  <p>產生 A4 橫式紙本，發給學員照著紙上的指示，用左右手同時描線、走路線、按順序點點。用手指描、護貝重複玩，或兩手各拿一支筆畫都可以。</p>
+  <div class="steps">
+    <div><b>1</b>選玩法</div>
+    <div><b>2</b>選難度與風格</div>
+    <div><b>3</b>改文字、換圖案</div>
+    <div><b>4</b>列印或下載 PPT／PDF</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="panel" id="panel">
+    <div class="sec">
+      <h3><span class="n">1</span>選玩法</h3>
+      <div class="games" id="games">
+        <button class="game on" data-g="mirror"><span class="ic">🦋</span><span><b>雙手鏡像描線</b><small>左右兩條路線一樣（或對稱），兩手一起走</small></span></button>
+        <button class="game" data-g="diff"><span class="ic">🔀</span><span><b>雙手各走各的路</b><small>左手、右手走不一樣的圖形或路線</small></span></button>
+        <button class="game" data-g="dots"><span class="ic">🔴</span><span><b>雙手點點順序</b><small>照數字順序，兩手同時、輪流或交錯點</small></span></button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3><span class="n">2</span>難度</h3>
+      <div class="levels" id="levels">
+        <button class="lv on" data-l="1">1<small>入門</small></button>
+        <button class="lv" data-l="2">2<small>簡單</small></button>
+        <button class="lv" data-l="3">3<small>中等</small></button>
+        <button class="lv" data-l="4">4<small>進階</small></button>
+        <button class="lv" data-l="5">5<small>挑戰</small></button>
+      </div>
+      <p class="hint" id="levelHint"></p>
+      <div class="row" style="margin-top:8px"><label>張數</label><input type="number" id="count" min="1" max="30" value="4"></div>
+      <div class="row"><label>難度安排</label>
+        <select id="prog"><option value="same">每張都是同一級</option><option value="up">從第 1 級慢慢升到所選難度</option></select></div>
+
+      <details id="adv">
+        <summary>進階微調（不改就跟著難度）</summary>
+        <div class="row" data-for="mirror diff"><label>轉彎數</label><select id="turns"></select></div>
+        <div class="row" data-for="mirror diff"><label>每段長短</label>
+          <select id="seglen"><option value="auto">跟著難度</option><option value="short">短</option><option value="mid">中</option><option value="long">長</option></select></div>
+        <div class="row" data-for="mirror"><label>兩邊路線</label>
+          <select id="mirrorType"><option value="auto">跟著難度</option><option value="mirror">左右對稱（鏡子）</option><option value="same">方向一樣（平移）</option><option value="flip">上下顛倒</option></select></div>
+        <div class="row" data-for="diff"><label>路線種類</label>
+          <select id="diffKind"><option value="auto">跟著難度</option><option value="shape">繞圖形一圈</option><option value="path">不同路線</option></select></div>
+        <div class="row" data-for="dots"><label>每手點數</label><select id="dotN"></select></div>
+        <div class="row" data-for="dots"><label>點的位置</label>
+          <select id="dotPos"><option value="auto">跟著難度</option><option value="sym">左右對稱</option><option value="asym">左右不同</option></select></div>
+        <div class="row"><label>兩手時序</label>
+          <select id="timing"><option value="auto">跟著難度</option><option value="sync">同時</option><option value="alt">輪流</option><option value="cross">交錯（反方向）</option></select></div>
+        <div class="row" data-for="mirror diff"><label>線條樣式</label>
+          <select id="lineStyle"><option value="both">粗軌道＋中線（手指、筆都行）</option><option value="finger">粗軌道（手指）</option><option value="pen">細線（拿筆）</option></select></div>
+      </details>
+    </div>
+
+    <div class="sec">
+      <h3><span class="n">3</span>風格</h3>
+      <div class="seg" id="styleSeg">
+        <button data-s="kid" class="on">🐰 兒童可愛</button>
+        <button data-s="elder">🌸 長者清楚</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3><span class="n">4</span>文字與圖案</h3>
+      <div class="row"><label>標題</label><input type="text" id="title" placeholder="自動"></div>
+      <div class="row" style="align-items:start"><label>說明文字</label>
+        <div><textarea id="instr" placeholder="自動產生，可直接修改"></textarea>
+        <label class="chk"><input type="checkbox" id="instrAuto" checked>自動說明（修改後會自動取消）</label></div></div>
+      <div class="row" data-for="mirror diff"><label>起點／終點</label><select id="iconPair"></select></div>
+      <div class="row" data-for="mirror diff"><label>自己的圖</label>
+        <div class="upl">
+          <label class="f">起點圖<input type="file" accept="image/*" id="upStart"></label><img id="imgStart" hidden><button class="x" id="clrStart" hidden>移除</button>
+          <label class="f">終點圖<input type="file" accept="image/*" id="upEnd"></label><img id="imgEnd" hidden><button class="x" id="clrEnd" hidden>移除</button>
+        </div></div>
+      <div class="row"><label>左右手顏色</label>
+        <div class="colors"><span>左</span><input type="color" id="colL" value="#028090"><span>右</span><input type="color" id="colR" value="#E8552D"></div></div>
+      <label class="chk"><input type="checkbox" id="showName" checked>姓名、日期欄</label>
+      <label class="chk"><input type="checkbox" id="showArrow" checked>路線上的方向箭頭</label>
+      <label class="chk"><input type="checkbox" id="showHand" checked>「左手／右手」標籤</label>
+      <div class="row"><label>頁尾落款</label><input type="text" id="footer" value="愛迪樂健康促進團隊"></div>
+    </div>
+
+    <div class="btns">
+      <button class="btn a" id="regen">🎲 全部重新產生</button>
+      <button class="btn" id="btnPrint">🖨️ 列印／另存 PDF</button>
+      <button class="btn o" id="btnPPT">📊 下載可編輯 PPT</button>
+      <button class="btn g" id="btnPDF">📄 下載 PDF</button>
+    </div>
+  </aside>
+
+  <main class="preview">
+    <div class="bar"><h2 id="pvTitle">預覽</h2><span id="pvInfo"></span></div>
+    <div class="sheets" id="sheets"></div>
+    <div class="tips">
+      <h3>帶領小提醒</h3>
+      <ul>
+        <li>先讓學員用手指在紙上「空走」一次，熟悉路線後再兩手一起做，最後才拿筆。</li>
+        <li>做不順時，可以先單手各走一次，再兩手合起來；或改回低一級的紙本。</li>
+        <li>護貝後用白板筆畫，一張紙可以重複玩很多次。</li>
+        <li>想調整位置、文字或顏色，下載 PPT 就能直接改；每張也可以按「換一張」重新產生。</li>
+      </ul>
+    </div>
+  </main>
+</div>
+<footer>雙手大腦紙本生成器・可自由列印使用</footer>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+"use strict";
+/* ========== 基本設定 ========== */
+const W=297,H=210;
+const FONT='"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif';
+const PPT_FONT='Microsoft JhengHei';
+const LEVEL_NAME=['','入門','簡單','中等','進階','挑戰'];
+const KID_PAIRS=[['🐰','🥕','小兔子','紅蘿蔔'],['🐶','🦴','小狗','骨頭'],['🐱','🐟','小貓','小魚'],['🐻','🍯','小熊','蜂蜜'],['🐵','🍌','小猴子','香蕉'],['🐭','🧀','小老鼠','起司'],['🐝','🌻','小蜜蜂','向日葵'],['🐼','🎋','熊貓','竹子']];
+const ELDER_PAIRS=[['🏠','🛒','家','市場'],['🏠','🌳','家','公園'],['🚲','🏪','腳踏車','雜貨店'],['☕','🍰','咖啡','蛋糕'],['🌱','🌸','小芽','花'],['🎣','🐟','釣竿','魚'],['🚌','🏞️','公車','風景區'],['🧺','👕','洗衣籃','衣服']];
+const SHAPE_NAME={circle:'圓形',square:'正方形',triangle:'三角形',diamond:'菱形'};
+
+const PRESET={
+  mirror:{1:{turns:1,seglen:'long',mirrorType:'mirror',timing:'sync'},
+          2:{turns:2,seglen:'mid',mirrorType:'mirror',timing:'sync'},
+          3:{turns:4,seglen:'mid',mirrorType:'mirror',timing:'alt'},
+          4:{turns:4,seglen:'mid',mirrorType:'same',timing:'sync'},
+          5:{turns:6,seglen:'short',mirrorType:'flip',timing:'sync'}},
+  diff:{1:{diffKind:'shape',shapes:['circle','square'],timing:'sync',turns:2,seglen:'mid'},
+        2:{diffKind:'shape',shapes:null,timing:'sync',turns:2,seglen:'mid'},
+        3:{diffKind:'path',turns:2,seglen:'long',timing:'sync'},
+        4:{diffKind:'path',turns:4,seglen:'mid',timing:'alt'},
+        5:{diffKind:'path',turns:5,seglen:'mid',timing:'cross'}},
+  dots:{1:{dotN:4,dotPos:'sym',timing:'sync'},
+        2:{dotN:6,dotPos:'sym',timing:'sync'},
+        3:{dotN:6,dotPos:'asym',timing:'sync'},
+        4:{dotN:8,dotPos:'asym',timing:'alt'},
+        5:{dotN:10,dotPos:'asym',timing:'cross'}}
+};
+const LEVEL_HINT={
+  mirror:['','左右對稱、只轉 1 次彎，兩手一起走','左右對稱、轉 2 次彎','左右對稱、轉 4 次彎，兩手輪流走','兩邊方向一樣（不是鏡子），轉 4 次彎','上下顛倒、轉 6 次彎'],
+  diff:['','左手繞圓形、右手繞正方形','左右繞不同的圖形（隨機）','左右走不同的路線，各轉 2 次彎','不同路線、轉 4 次彎，兩手輪流','不同路線、轉 5 次彎，右手反方向'],
+  dots:['','每手 4 個點、位置對稱、同時點','每手 6 個點、位置對稱','每手 6 個點、位置不同','每手 8 個點、兩手輪流點','每手 10 個點、左手往上數右手往下數']
+};
+
+const S={
+  game:'mirror',level:1,style:'kid',count:4,prog:'same',
+  turns:'auto',seglen:'auto',mirrorType:'auto',diffKind:'auto',dotN:'auto',dotPos:'auto',timing:'auto',lineStyle:'both',
+  title:'',instr:'',instrAuto:true,iconPair:'auto',imgStart:null,imgEnd:null,
+  colL:'#028090',colR:'#E8552D',showName:true,showArrow:true,showHand:true,footer:'愛迪樂健康促進團隊'
+};
+let seeds=[];
+
+/* ========== 工具 ========== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const newSeed=()=>Math.floor(Math.random()*1e9);
+const ri=(rng,a,b)=>a+Math.floor(rng()*(b-a+1));
+function shuffle(rng,arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=(rng,arr)=>arr[Math.floor(rng()*arr.length)];
+function hexToRgb(h){h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+function tint(h,k){const[r,g,b]=hexToRgb(h);const m=v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0');return'#'+m(r)+m(g)+m(b)}
+function shade(h,k){const[r,g,b]=hexToRgb(h);const m=v=>Math.round(v*(1-k)).toString(16).padStart(2,'0');return'#'+m(r)+m(g)+m(b)}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const circled=n=>n<=20?String.fromCharCode(9311+n):String(n);
+
+/* 參數：自訂優先，否則依難度 */
+function param(name,level){const v=S[name];if(v!=='auto'&&v!==undefined&&v!==null)return v;return PRESET[S.game][level][name]}
+
+/* ========== 版面 ========== */
+const HALF_L={x:10,y:45,w:134,h:152},HALF_R={x:153,y:45,w:134,h:152};
+const GRID={x0:20,x1:134,y0:70,y1:190}; // 左半格區（mm）
+const COLS=5,ROWS=6;
+const cellX=c=>GRID.x0+(c+.5)*(GRID.x1-GRID.x0)/COLS;
+const cellY=r=>GRID.y0+(r+.5)*(GRID.y1-GRID.y0)/ROWS;
+const mirX=x=>W-x, sameX=x=>x+143, flipY=y=>(GRID.y0+GRID.y1)-y;
+
+/* 格子上的不重複路線：turns 次轉彎 */
+function gridPath(rng,turns,seglen){
+  const rng2={short:[1,2],mid:[1,3],long:[2,4]}[seglen]||[1,3];
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(let t=turns;t>=0;t--){
+    for(let att=0;att<2500;att++){
+      const sc=ri(rng,0,COLS-1),sr=ri(rng,0,ROWS-1);
+      const seen=new Set([sc+','+sr]);let c=sc,r=sr,prev=null;const corners=[[sc,sr]];let ok=true;
+      for(let s=0;s<=t;s++){
+        let cand=prev?dirs.filter(d=>d[0]*prev[0]+d[1]*prev[1]===0):dirs;
+        cand=shuffle(rng,cand);let moved=false;
+        for(const d of cand){
+          const lens=shuffle(rng,Array.from({length:rng2[1]-rng2[0]+1},(_,i)=>rng2[0]+i));
+          for(const L of lens){
+            let okL=true;const cells=[];
+            for(let k=1;k<=L;k++){const nc=c+d[0]*k,nr=r+d[1]*k;if(nc<0||nc>=COLS||nr<0||nr>=ROWS||seen.has(nc+','+nr)){okL=false;break}cells.push(nc+','+nr)}
+            if(!okL)continue;
+            cells.forEach(k=>seen.add(k));c+=d[0]*L;r+=d[1]*L;corners.push([c,r]);prev=d;moved=true;break;
+          }
+          if(moved)break;
+        }
+        if(!moved){ok=false;break}
+      }
+      if(ok&&corners.length>=2){
+        // 路線至少要有一定長度
+        let len=0;for(let i=1;i<corners.length;i++)len+=Math.abs(corners[i][0]-corners[i-1][0])+Math.abs(corners[i][1]-corners[i-1][1]);
+        if(len>=Math.min(3+t,8)||att>2000)return stretch(corners);
+      }
+    }
+  }
+  return stretch([[0,0],[4,0],[4,5]]);
+}
+/* 把路線撐滿整個半邊 */
+function stretch(corners){
+  const cs=corners.map(p=>p[0]),rs=corners.map(p=>p[1]);
+  const c0=Math.min(...cs),c1=Math.max(...cs),r0=Math.min(...rs),r1=Math.max(...rs);
+  const X0=GRID.x0+9,X1=GRID.x1-9,Y0=GRID.y0+4,Y1=GRID.y1-9;
+  return corners.map(([c,r])=>[c1>c0?X0+(c-c0)/(c1-c0)*(X1-X0):(X0+X1)/2, r1>r0?Y0+(r-r0)/(r1-r0)*(Y1-Y0):(Y0+Y1)/2]);
+}
+/* 圓角取樣 */
+function roundCorners(pts,R=7){
+  if(pts.length<3)return pts.slice();
+  const out=[pts[0]];
+  for(let i=1;i<pts.length-1;i++){
+    const A=pts[i-1],P=pts[i],B=pts[i+1];
+    const d1=Math.hypot(P[0]-A[0],P[1]-A[1]),d2=Math.hypot(B[0]-P[0],B[1]-P[1]);
+    const r=Math.min(R,d1/2,d2/2);
+    const u1=[(P[0]-A[0])/d1,(P[1]-A[1])/d1],u2=[(B[0]-P[0])/d2,(B[1]-P[1])/d2];
+    const s=[P[0]-u1[0]*r,P[1]-u1[1]*r],e=[P[0]+u2[0]*r,P[1]+u2[1]*r];
+    out.push(s);
+    for(let k=1;k<8;k++){const t=k/8;const x=(1-t)*(1-t)*s[0]+2*(1-t)*t*P[0]+t*t*e[0],y=(1-t)*(1-t)*s[1]+2*(1-t)*t*P[1]+t*t*e[1];out.push([x,y])}
+    out.push(e);
+  }
+  out.push(pts[pts.length-1]);return out;
+}
+function shapePts(kind,cx,cy,R){
+  const pts=[];
+  if(kind==='circle'){for(let i=0;i<=72;i++){const a=-Math.PI/2+i/72*Math.PI*2;pts.push([cx+R*Math.cos(a),cy+R*Math.sin(a)])}return{pts,corners:[0,18,36,54].map(i=>pts[i])}}
+  let poly;
+  if(kind==='square'){const r=R*.86;poly=[[cx,cy-r],[cx+r,cy-r],[cx+r,cy+r],[cx-r,cy+r],[cx-r,cy-r],[cx,cy-r]]}
+  else if(kind==='triangle'){const a=[0,1,2].map(i=>{const t=-Math.PI/2+i*2*Math.PI/3;return[cx+R*1.08*Math.cos(t),cy+R*1.08*Math.sin(t)+R*.15]});poly=[a[0],a[1],a[2],a[0]]}
+  else{poly=[[cx,cy-R],[cx+R,cy],[cx,cy+R],[cx-R,cy],[cx,cy-R]]}
+  // 密集取樣（直線段）
+  for(let i=0;i<poly.length-1;i++){const A=poly[i],B=poly[i+1];for(let k=0;k<12;k++){const t=k/12;pts.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}
+  pts.push(poly[poly.length-1]);
+  const corners=kind==='square'?poly.slice(1,5):poly.slice(1,poly.length-1);
+  return{pts,corners};
+}
+function pathLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function pointAt(p,f){const tot=pathLen(p)*f;let acc=0;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(acc+d>=tot){const t=(tot-acc)/(d||1);return{x:p[i-1][0]+(p[i][0]-p[i-1][0])*t,y:p[i-1][1]+(p[i][1]-p[i-1][1])*t,ang:Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])}}acc+=d}const n=p.length-1;return{x:p[n][0],y:p[n][1],ang:0}}
+function arrowPoly(x,y,ang,s){const p=[[s*.9,0],[-s*.6,-s*.65],[-s*.25,0],[-s*.6,s*.65]];return p.map(([a,b])=>[x+a*Math.cos(ang)-b*Math.sin(ang),y+a*Math.sin(ang)+b*Math.cos(ang)])}
+
+/* ========== 產生一張紙本的元素 ========== */
+function genSheet(seed,level,idx){
+  const rng=mulberry32(seed);
+  const kid=S.style==='kid';
+  const E=[];
+  const cL=S.colL,cR=S.colR;
+  const ink='#12343B';
+  // 外框
+  E.push({t:'rect',x:5,y:5,w:W-10,h:H-10,r:kid?8:3,stroke:kid?'#F4A93C':'#9FB3B7',sw:kid?1.2:.8,dash:kid?'3 2':null,fill:'none'});
+  // 標題
+  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序'}[S.game];
+  const title=(S.title||autoTitle);
+  const tSize=kid?8.5:9.5;
+  E.push({t:'text',x:14,y:9.5,w:150,h:13,text:title,size:tSize,bold:true,color:ink});
+  if(kid)E.push({t:'icon',x:Math.min(160,16+textW(title,tSize)),y:9,s:11,emoji:'⭐'});
+  if(S.showName){
+    E.push({t:'text',x:170,y:11,w:115,h:9,text:'姓名：＿＿＿＿＿＿　日期：＿＿＿＿',size:kid?4.6:5.2,color:'#33494e',align:'right'});
+  }
+  E.push({t:'chip',x:S.showName?253:255,y:S.showName?19.5:11.5,w:32,h:6.5,text:'第 '+level+' 級・'+LEVEL_NAME[level],size:3.6,fill:kid?'#F4A93C':'#E6EEF0',color:ink});
+  // 說明
+  const info={}; // 給說明文字用
+  // 半邊底與標籤
+  const halfFill=(c)=>tint(c,.93);
+  E.push({t:'rect',x:HALF_L.x,y:HALF_L.y,w:HALF_L.w,h:HALF_L.h,r:kid?7:3,fill:halfFill(cL),stroke:'none'});
+  E.push({t:'rect',x:HALF_R.x,y:HALF_R.y,w:HALF_R.w,h:HALF_R.h,r:kid?7:3,fill:halfFill(cR),stroke:'none'});
+  E.push({t:'line',pts:[[W/2,HALF_L.y+2],[W/2,HALF_L.y+HALF_L.h-2]],color:'#C9D4D6',w:.6,dash:'2 2'});
+  if(S.showHand){
+    const hs=kid?5:5.6;
+    E.push({t:'chip',x:HALF_L.x+HALF_L.w/2-17,y:HALF_L.y+3,w:34,h:10,text:'✋ 左手',size:hs,fill:cL,color:'#FFFFFF',bold:true});
+    E.push({t:'chip',x:HALF_R.x+HALF_R.w/2-17,y:HALF_R.y+3,w:34,h:10,text:'右手 ✋',size:hs,fill:cR,color:'#FFFFFF',bold:true});
+  }
+  const timing=param('timing',level);
+  info.timing=timing;
+
+  if(S.game==='dots'){genDots(E,rng,level,timing,info,kid)}
+  else{genPaths(E,rng,level,timing,info,kid,idx)}
+
+  // 說明文字
+  const instr=(S.instrAuto||!S.instr)?autoInstr(info,kid):S.instr;
+  info.instrText=instr;
+  let isz=kid?4.7:5.3;const iw=S.showName?236:236;
+  while(isz>3.9&&wrapText(instr,iw,isz).length>2)isz-=.2;
+  E.splice(3,0,{t:'text',x:14,y:25.5,w:iw,h:isz*2.8,text:instr,size:+isz.toFixed(2),color:'#26464d',maxLines:3});
+  if(S.footer)E.push({t:'text',x:150,y:200.5,w:137,h:5,text:S.footer,size:3,color:'#9AA9AC',align:'right'});
+  return{E,info};
+}
+
+function trackElems(E,pts,col,kid,closed){
+  const ls=S.lineStyle;
+  if(ls!=='pen')E.push({t:'line',pts,color:tint(col,.62),w:kid?10:11,cap:true});
+  if(ls==='both')E.push({t:'line',pts,color:col,w:1.1,dash:'2.4 1.8'});
+  if(ls==='pen')E.push({t:'line',pts,color:col,w:1.4,dash:'2.4 1.8'});
+  if(ls==='finger')E.push({t:'line',pts,color:tint(col,.35),w:.5});
+}
+function arrowsOn(E,pts,col,n,fr){
+  if(!S.showArrow)return;
+  const fs=fr||Array.from({length:n},(_,k)=>(k+1)/(n+1));
+  for(const f of fs){const p=pointAt(pts,f);E.push({t:'poly',pts:arrowPoly(p.x,p.y,p.ang,3.4),fill:shade(col,.15)})}
+}
+function iconAt(E,x,y,which,emoji,kid,col,label){
+  const img=which==='start'?S.imgStart:S.imgEnd;
+  const s=kid?14:13;
+  E.push({t:'circle',cx:x,cy:y,r:s/2+1.2,fill:'#FFFFFF',stroke:col,sw:.9});
+  if(img)E.push({t:'image',x:x-s/2+1,y:y-s/2+1,w:s-2,h:s-2,src:img});
+  else E.push({t:'icon',x:x-s/2,y:y-s/2,s,emoji});
+  if(label)E.push({t:'chip',x:x-7,y:y+s/2+0.8,w:14,h:5.2,text:label,size:3.2,fill:col,color:'#FFFFFF',bold:true});
+}
+function checkpoints(E,pts,col){pts.forEach((p,i)=>E.push({t:'num',cx:p[0],cy:p[1],r:4.6,fill:'#FFFFFF',stroke:col,sw:.9,text:String(i+1),size:4.8,color:shade(col,.3),bold:true}))}
+
+function genPaths(E,rng,level,timing,info,kid,idx){
+  const pairs=kid?KID_PAIRS:ELDER_PAIRS;
+  let pair=S.iconPair==='auto'?pick(rng,pairs):pairs[+S.iconPair]||pairs[0];
+  info.pair=pair;
+  const turns=+param('turns',level),seglen=param('seglen',level);
+  let left,right,lc,rc,closed=false,shapes=null;
+  if(S.game==='mirror'){
+    const mt=param('mirrorType',level);info.mirrorType=mt;
+    const corners=gridPath(rng,turns,seglen);
+    const tf=mt==='mirror'?(p=>[mirX(p[0]),p[1]]):mt==='same'?(p=>[sameX(p[0]),p[1]]):(p=>[mirX(p[0]),flipY(p[1])]);
+    lc=corners;rc=corners.map(tf);
+  }else{
+    const kind=param('diffKind',level);info.diffKind=kind;
+    if(kind==='shape'){
+      closed=true;
+      let sh=PRESET.diff[level].shapes;
+      if(!sh||S.diffKind==='shape'&&level>1){const all=['circle','square','triangle','diamond'];const a=shuffle(rng,all);sh=[a[0],a[1]]}
+      if(!sh)sh=['circle','square'];
+      shapes=sh;info.shapes=sh;
+      const cy=(GRID.y0+GRID.y1)/2+2,R=40;
+      const Ls=shapePts(sh[0],(GRID.x0+GRID.x1)/2,cy,R),Rs=shapePts(sh[1],W-(GRID.x0+GRID.x1)/2,cy,R);
+      left=Ls.pts;right=Rs.pts;lc=Ls.corners;rc=Rs.corners;
+    }else{
+      const t2=level>=5&&S.turns==='auto'?Math.max(1,turns-2):turns;
+      lc=gridPath(rng,turns,seglen);
+      rc=gridPath(rng,t2,seglen).map(p=>[sameX(p[0]),p[1]]);
+      info.turnsL=lc.length-2;info.turnsR=rc.length-2;
+    }
+  }
+  if(!closed){left=roundCorners(lc);right=roundCorners(rc);info.turns=lc.length-2}
+  if(timing==='cross'){right=right.slice().reverse();if(!closed)rc=rc.slice().reverse();else rc=rc.slice().reverse()}
+  trackElems(E,left,S.colL,kid,closed);trackElems(E,right,S.colR,kid,closed);
+  const nCp=closed?3:Math.max(2,Math.min(5,Math.round(pathLen(left)/55)));
+  const altFr=timing==='alt'?Array.from({length:nCp+1},(_,k)=>(k+.5)/(nCp+1)):null;
+  const nA=closed?4:Math.max(2,Math.min(4,Math.round(pathLen(left)/45)));
+  arrowsOn(E,left,S.colL,nA,altFr);arrowsOn(E,right,S.colR,closed?4:Math.max(2,Math.min(4,Math.round(pathLen(right)/45))),altFr);
+  if(timing==='alt'){
+    const at=(pts)=>Array.from({length:nCp},(_,k)=>{const q=pointAt(pts,(k+1)/(nCp+1));return[q.x,q.y]});
+    const cpL=at(left),cpR=at(right);
+    checkpoints(E,cpL,S.colL);checkpoints(E,cpR,S.colR);info.cpN=cpL.length;
+  }
+  const lb=kid?null:null;
+  if(closed){
+    iconAt(E,left[0][0],left[0][1],'start',pair[0],kid,S.colL,'起點');
+    iconAt(E,right[0][0],right[0][1],'start',pair[0],kid,S.colR,'起點');
+  }else{
+    iconAt(E,left[0][0],left[0][1],'start',pair[0],kid,S.colL,'起點');
+    iconAt(E,left[left.length-1][0],left[left.length-1][1],'end',pair[1],kid,S.colL,'終點');
+    iconAt(E,right[0][0],right[0][1],'start',pair[0],kid,S.colR,'起點');
+    iconAt(E,right[right.length-1][0],right[right.length-1][1],'end',pair[1],kid,S.colR,'終點');
+  }
+  info.closed=closed;
+}
+
+function placeDots(rng,n,minD){
+  for(let tries=0;tries<60;tries++){
+    const pts=[];let fail=0;
+    while(pts.length<n&&fail<4000){
+      const x=GRID.x0+6+rng()*(GRID.x1-GRID.x0-12),y=GRID.y0+4+rng()*(GRID.y1-GRID.y0-8);
+      if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>=minD))pts.push([x,y]);else fail++;
+    }
+    if(pts.length===n)return pts;
+    minD*=.93;
+  }
+  return Array.from({length:n},(_,i)=>[cellX(i%COLS),cellY(Math.floor(i/COLS))]);
+}
+function genDots(E,rng,level,timing,info,kid){
+  const n=+param('dotN',level),pos=param('dotPos',level);
+  info.n=n;info.pos=pos;
+  const r=kid?7:8;
+  const minD=n<=6?30:n<=8?26:n<=10?23:21;
+  const Lp=placeDots(rng,n,minD);
+  const Rp=pos==='sym'?Lp.map(p=>[mirX(p[0]),p[1]]):placeDots(rng,n,minD).map(p=>[sameX(p[0]),p[1]]);
+  // 數字隨機排位置
+  const Lnum=shuffle(rng,Array.from({length:n},(_,i)=>i+1));
+  const Rnum=pos==='sym'?Lnum.slice():shuffle(rng,Array.from({length:n},(_,i)=>i+1));
+  const dot=(p,num,col)=>E.push({t:'num',cx:p[0],cy:p[1],r,fill:tint(col,.78),stroke:col,sw:1.1,text:String(num),size:kid?7:8,color:shade(col,.35),bold:true});
+  Lp.forEach((p,i)=>dot(p,Lnum[i],S.colL));Rp.forEach((p,i)=>dot(p,Rnum[i],S.colR));
+  // 交錯：右手起點提示
+  if(timing==='cross'){
+    const iL=Lnum.indexOf(1),iR=Rnum.indexOf(n);
+    E.push({t:'chip',x:Lp[iL][0]-8,y:Lp[iL][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colL,color:'#FFFFFF',bold:true});
+    E.push({t:'chip',x:Rp[iR][0]-8,y:Rp[iR][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colR,color:'#FFFFFF',bold:true});
+  }else{
+    const iL=Lnum.indexOf(1),iR=Rnum.indexOf(1);
+    E.push({t:'chip',x:Lp[iL][0]-8,y:Lp[iL][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colL,color:'#FFFFFF',bold:true});
+    E.push({t:'chip',x:Rp[iR][0]-8,y:Rp[iR][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colR,color:'#FFFFFF',bold:true});
+  }
+}
+
+function autoInstr(info,kid){
+  const T=info.timing;
+  if(S.game==='dots'){
+    const n=info.n;
+    let s;
+    if(T==='sync')s='左手點藍色、右手點橘色，兩手一起從 1 開始，同時點到同一個數字，再一起點下一個，一路點到 '+n+'。';
+    else if(T==='alt')s='兩手輪流點：左手點 1 → 右手點 1 → 左手點 2 → 右手點 2，一路輪流點到 '+n+'。';
+    else s='兩手同時出發：左手從 1 往上點到 '+n+'，右手從 '+n+' 往下點到 1，兩手每次一起點。';
+    s=s.replace('藍色','左邊').replace('橘色','右邊');
+    return s+(kid?'熟練後可以兩手各拿一支筆，邊點邊連線喔！':'熟練後可以兩手各拿一支筆，邊點邊連線。');
+  }
+  const p=info.pair||['','', '起點','終點'];
+  const from=S.imgStart?'起點':p[2],to=S.imgEnd?'終點':p[3];
+  let s='';
+  if(info.closed){
+    const a=SHAPE_NAME[info.shapes[0]],b=SHAPE_NAME[info.shapes[1]];
+    if(T==='alt')s='兩手輪流：左手從起點沿著'+a+'走到 1 停住，換右手沿著'+b+'走到 1，再換左手，一直輪流繞一圈回到起點。';
+    else if(T==='cross')s='兩手同時從起點出發：左手繞'+a+'、右手繞'+b+'，看箭頭，右手是反方向繞，各繞一圈回到起點。';
+    else s='兩手食指各放在起點，同時出發：左手繞'+a+'、右手繞'+b+'，跟著箭頭各繞一圈回到起點。';
+  }else{
+    const head=S.game==='mirror'?
+      (info.mirrorType==='mirror'?'兩條路線像照鏡子一樣。':info.mirrorType==='same'?'兩條路線方向一樣（不是鏡子）。':'右邊的路線是上下顛倒的。'):
+      '左右兩條路線不一樣。';
+    if(T==='alt')s=head+'兩手輪流走：左手先從'+from+'走到 1 停住，換右手走到 1，再換左手走到 2，一直輪流走到'+to+'。';
+    else if(T==='cross')s=head+'兩手同時從自己的起點出發，跟著箭頭走到終點（兩手的方向不一樣）。';
+    else s=head+'兩手食指各放在'+from+'，同時出發，沿著路線一起走到'+to+'，盡量不要停。';
+  }
+  return s+(kid?'也可以兩手各拿一支蠟筆描描看！':'');
+}
+
+/* ========== 文字換行估算 ========== */
+function textW(t,size){let w=0;for(const ch of Array.from(t))w+=/[\x00-\x7F]/.test(ch)?size*.55:size;return w}
+function wrapText(text,w,size,maxLines){
+  const lines=[];
+  text.split('\n').forEach(par=>{
+    let line='',lw=0;
+    for(const ch of Array.from(par)){
+      const cw=/[\x00-\x7F]/.test(ch)?size*.55:size*1.0;
+      if(lw+cw>w&&line){lines.push(line);line='';lw=0}
+      line+=ch;lw+=cw;
+    }
+    lines.push(line);
+  });
+  if(maxLines&&lines.length>maxLines){const keep=lines.slice(0,maxLines);return keep}
+  return lines;
+}
+
+/* ========== SVG 輸出 ========== */
+function toSVG(E,forPrint){
+  const o=[];
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+W+' '+H+'" '+(forPrint?'width="297mm" height="210mm"':'')+' font-family=\''+FONT+'\'>');
+  o.push('<rect width="'+W+'" height="'+H+'" fill="#FFFFFF"/>');
+  for(const e of E){
+    if(e.t==='rect'){o.push('<rect x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" rx="'+(e.r||0)+'" fill="'+(e.fill||'none')+'" stroke="'+(e.stroke||'none')+'" stroke-width="'+(e.sw||0)+'"'+(e.dash?' stroke-dasharray="'+e.dash+'"':'')+'/>')}
+    else if(e.t==='line'){o.push('<polyline points="'+e.pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+'" fill="none" stroke="'+e.color+'" stroke-width="'+e.w+'" stroke-linecap="round" stroke-linejoin="round"'+(e.dash?' stroke-dasharray="'+e.dash+'"':'')+'/>')}
+    else if(e.t==='poly'){o.push('<polygon points="'+e.pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+'" fill="'+e.fill+'"/>')}
+    else if(e.t==='circle'){o.push('<circle cx="'+e.cx+'" cy="'+e.cy+'" r="'+e.r+'" fill="'+e.fill+'" stroke="'+e.stroke+'" stroke-width="'+e.sw+'"/>')}
+    else if(e.t==='num'){o.push('<circle cx="'+e.cx.toFixed(2)+'" cy="'+e.cy.toFixed(2)+'" r="'+e.r+'" fill="'+e.fill+'" stroke="'+e.stroke+'" stroke-width="'+e.sw+'"/><text x="'+e.cx.toFixed(2)+'" y="'+e.cy.toFixed(2)+'" font-size="'+e.size+'" text-anchor="middle" dominant-baseline="central" fill="'+e.color+'"'+(e.bold?' font-weight="700"':'')+'>'+esc(e.text)+'</text>')}
+    else if(e.t==='icon'){o.push('<text x="'+(e.x+e.s/2).toFixed(2)+'" y="'+(e.y+e.s/2).toFixed(2)+'" font-size="'+(e.s*.78).toFixed(2)+'" text-anchor="middle" dominant-baseline="central">'+esc(e.emoji)+'</text>')}
+    else if(e.t==='image'){o.push('<image x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" preserveAspectRatio="xMidYMid meet" href="'+e.src+'" xlink:href="'+e.src+'"/>')}
+    else if(e.t==='chip'){o.push('<rect x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" rx="'+(e.h/2)+'" fill="'+e.fill+'"/><text x="'+(e.x+e.w/2)+'" y="'+(e.y+e.h/2)+'" font-size="'+e.size+'" text-anchor="middle" dominant-baseline="central" fill="'+e.color+'"'+(e.bold?' font-weight="700"':'')+'>'+esc(e.text)+'</text>')}
+    else if(e.t==='text'){
+      const lines=wrapText(e.text,e.w,e.size,e.maxLines);const lh=e.size*1.35;
+      const anchor=e.align==='right'?'end':e.align==='center'?'middle':'start';
+      const tx=e.align==='right'?e.x+e.w:e.align==='center'?e.x+e.w/2:e.x;
+      lines.forEach((ln,i)=>o.push('<text x="'+tx+'" y="'+(e.y+e.size*.95+i*lh).toFixed(2)+'" font-size="'+e.size+'" text-anchor="'+anchor+'" fill="'+e.color+'"'+(e.bold?' font-weight="700"':'')+'>'+esc(ln)+'</text>'));
+    }
+  }
+  o.push('</svg>');return o.join('');
+}
+
+/* ========== 狀態 → 畫面 ========== */
+const $=id=>document.getElementById(id);
+function levelFor(i){if(S.prog==='up'&&S.count>1)return Math.max(1,Math.min(S.level,1+Math.round(i*(S.level-1)/(S.count-1))));return S.level}
+let sheetsData=[];
+function render(){
+  while(seeds.length<S.count)seeds.push(newSeed());
+  seeds.length=S.count;
+  const box=$('sheets');box.innerHTML='';sheetsData=[];
+  for(let i=0;i<S.count;i++){
+    const lv=levelFor(i);const d=genSheet(seeds[i],lv,i);sheetsData.push({...d,level:lv});
+    const div=document.createElement('div');div.className='sheet';
+    div.innerHTML=toSVG(d.E,false)+'<div class="meta"><span>第 '+(i+1)+' 張・第 '+lv+' 級</span><button data-i="'+i+'">🎲 換一張</button></div>';
+    box.appendChild(div);
+  }
+  box.querySelectorAll('.meta button').forEach(b=>b.onclick=()=>{seeds[+b.dataset.i]=newSeed();render()});
+  if(S.instrAuto&&sheetsData[0]){$('instr').value=sheetsData[0].info.instrText}
+  $('pvTitle').textContent='預覽（'+S.count+' 張）';
+  $('pvInfo').textContent='A4 橫式・'+(S.style==='kid'?'兒童可愛':'長者清楚')+'風格';
+  $('levelHint').textContent='第 '+S.level+' 級：'+LEVEL_HINT[S.game][S.level];
+}
+function syncVisibility(){
+  document.querySelectorAll('[data-for]').forEach(el=>{el.style.display=el.dataset.for.split(' ').includes(S.game)?'':'none'});
+}
+function fillSelects(){
+  $('turns').innerHTML='<option value="auto">跟著難度</option>'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'">'+n+' 次</option>').join('');
+  $('dotN').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>'<option value="'+n+'">'+n+' 個</option>').join('');
+  fillPairs();
+}
+function fillPairs(){
+  const ps=S.style==='kid'?KID_PAIRS:ELDER_PAIRS;
+  $('iconPair').innerHTML='<option value="auto">每張隨機</option>'+ps.map((p,i)=>'<option value="'+i+'">'+p[0]+' '+p[2]+' → '+p[1]+' '+p[3]+'</option>').join('');
+  S.iconPair='auto';
+}
+
+/* ========== 事件 ========== */
+function bindSeg(containerId,attr,key,after){
+  $(containerId).querySelectorAll('['+attr+']').forEach(b=>b.addEventListener('click',()=>{
+    $(containerId).querySelectorAll('['+attr+']').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    const v=b.getAttribute(attr);S[key]=key==='level'?+v:v;if(after)after();render();
+  }));
+}
+bindSeg('games','data-g','game',()=>{syncVisibility();if(S.instrAuto)S.instr=''});
+bindSeg('levels','data-l','level');
+bindSeg('styleSeg','data-s','style',fillPairs);
+['turns','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;render()}));
+$('count').addEventListener('change',e=>{let v=Math.max(1,Math.min(30,+e.target.value||1));e.target.value=v;S.count=v;render()});
+$('title').addEventListener('input',e=>{S.title=e.target.value.trim();render()});
+$('instr').addEventListener('input',e=>{S.instr=e.target.value;S.instrAuto=false;$('instrAuto').checked=false;render()});
+$('instrAuto').addEventListener('change',e=>{S.instrAuto=e.target.checked;if(S.instrAuto)S.instr='';render()});
+$('colL').addEventListener('input',e=>{S.colL=e.target.value;render()});
+$('colR').addEventListener('input',e=>{S.colR=e.target.value;render()});
+['showName','showArrow','showHand'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.checked;render()}));
+$('footer').addEventListener('input',e=>{S.footer=e.target.value;render()});
+function bindUpload(inp,img,clr,key){
+  $(inp).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+    const rd=new FileReader();rd.onload=()=>{
+      // 縮小圖片，避免檔案過大
+      const im=new Image();im.onload=()=>{const m=400,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        S[key]=c.toDataURL('image/png');$(img).src=S[key];$(img).hidden=false;$(clr).hidden=false;render()};im.src=rd.result};
+    rd.readAsDataURL(f);e.target.value=''});
+  $(clr).addEventListener('click',()=>{S[key]=null;$(img).hidden=true;$(clr).hidden=true;render()});
+}
+bindUpload('upStart','imgStart','clrStart','imgStart');
+bindUpload('upEnd','imgEnd','clrEnd','imgEnd');
+$('regen').addEventListener('click',()=>{seeds=seeds.map(newSeed);render();toast('已重新產生 '+S.count+' 張')});
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
+const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序'}[S.game])+'_第'+S.level+'級';
+
+/* 列印 */
+$('btnPrint').addEventListener('click',()=>{
+  $('printArea').innerHTML=sheetsData.map(d=>toSVG(d.E,true)).join('');
+  setTimeout(()=>window.print(),150);
+});
+
+/* PDF */
+function svgToJpeg(svg,scale){return new Promise((res,rej)=>{
+  const img=new Image();const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  img.onload=()=>{const c=document.createElement('canvas');c.width=W*scale;c.height=H*scale;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.92))};
+  img.onerror=rej;img.src=url})}
+$('btnPDF').addEventListener('click',async e=>{
+  if(!window.jspdf){toast('PDF 元件還在載入，請稍候再試');return}
+  const b=e.currentTarget;b.disabled=true;b.textContent='📄 製作中…';
+  try{
+    const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    for(let i=0;i<sheetsData.length;i++){if(i)pdf.addPage('a4','landscape');const jpg=await svgToJpeg(toSVG(sheetsData[i].E,false),8);pdf.addImage(jpg,'JPEG',0,0,W,H)}
+    pdf.save(fileBase()+'.pdf');toast('PDF 已下載');
+  }catch(err){console.error(err);toast('PDF 製作失敗，請改用「列印／另存 PDF」')}
+  b.disabled=false;b.textContent='📄 下載 PDF';
+});
+
+/* PPT（可編輯：真正的形狀、文字方塊） */
+const IN=v=>v/25.4, PT=v=>v*72/25.4;
+const hx=c=>c.replace('#','').toUpperCase();
+function addPathShape(pptx,slide,pts,opt){
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const pad=.01;let x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
+  if(x1-x0<.5){x0-=.5;x1+=.5}if(y1-y0<.5){y0-=.5;y1+=.5}
+  const points=pts.map((p,i)=>({x:IN(p[0]-x0),y:IN(p[1]-y0)}));
+  if(opt.closed)points.push({close:true});
+  const o={x:IN(x0),y:IN(y0),w:IN(x1-x0),h:IN(y1-y0),points};
+  if(opt.fill)o.fill={color:hx(opt.fill)};else o.fill={color:'FFFFFF',transparency:100};
+  if(opt.line)o.line={color:hx(opt.line),width:opt.lw||1,dashType:opt.dash?'dash':'solid'};else o.line={type:'none'};
+  slide.addShape(pptx.ShapeType.custGeom,o);
+}
+function buildSlide(pptx,E){
+  const slide=pptx.addSlide();slide.background={color:'FFFFFF'};
+  for(const e of E){
+    if(e.t==='rect'){
+      const o={x:IN(e.x),y:IN(e.y),w:IN(e.w),h:IN(e.h),fill:e.fill&&e.fill!=='none'?{color:hx(e.fill)}:{color:'FFFFFF',transparency:100},
+        line:e.stroke&&e.stroke!=='none'?{color:hx(e.stroke),width:PT(e.sw||.5),dashType:e.dash?'dash':'solid'}:{type:'none'}};
+      if(e.r){o.rectRadius=Math.min(.5,e.r/Math.min(e.w,e.h));slide.addShape(pptx.ShapeType.roundRect,o)}else slide.addShape(pptx.ShapeType.rect,o);
+    }
+    else if(e.t==='line'){addPathShape(pptx,slide,e.pts,{line:e.color,lw:PT(e.w),dash:!!e.dash})}
+    else if(e.t==='poly'){addPathShape(pptx,slide,e.pts,{fill:e.fill,closed:true})}
+    else if(e.t==='circle'){slide.addShape(pptx.ShapeType.ellipse,{x:IN(e.cx-e.r),y:IN(e.cy-e.r),w:IN(e.r*2),h:IN(e.r*2),fill:{color:hx(e.fill)},line:{color:hx(e.stroke),width:PT(e.sw)}})}
+    else if(e.t==='num'){slide.addText(e.text,{shape:pptx.ShapeType.ellipse,x:IN(e.cx-e.r),y:IN(e.cy-e.r),w:IN(e.r*2),h:IN(e.r*2),fill:{color:hx(e.fill)},line:{color:hx(e.stroke),width:PT(e.sw)},fontFace:PPT_FONT,fontSize:Math.round(PT(e.size)),bold:!!e.bold,color:hx(e.color),align:'center',valign:'middle',margin:0})}
+    else if(e.t==='icon'){slide.addText(e.emoji,{x:IN(e.x),y:IN(e.y),w:IN(e.s),h:IN(e.s),fontSize:Math.round(PT(e.s*.62)),align:'center',valign:'middle',margin:0})}
+    else if(e.t==='image'){slide.addImage({data:e.src,x:IN(e.x),y:IN(e.y),w:IN(e.w),h:IN(e.h),sizing:{type:'contain',w:IN(e.w),h:IN(e.h)}})}
+    else if(e.t==='chip'){slide.addText(e.text,{shape:pptx.ShapeType.roundRect,rectRadius:.5,x:IN(e.x),y:IN(e.y),w:IN(e.w),h:IN(e.h),fill:{color:hx(e.fill)},line:{type:'none'},fontFace:PPT_FONT,fontSize:Math.round(PT(e.size)),bold:!!e.bold,color:hx(e.color),align:'center',valign:'middle',margin:0})}
+    else if(e.t==='text'){slide.addText(e.text,{x:IN(e.x),y:IN(e.y),w:IN(e.w),h:IN(e.h),fontFace:PPT_FONT,fontSize:Math.round(PT(e.size)),bold:!!e.bold,color:hx(e.color),align:e.align||'left',valign:'top',margin:0,lineSpacingMultiple:1.1})}
+  }
+}
+$('btnPPT').addEventListener('click',async e=>{
+  if(!window.PptxGenJS){toast('PPT 元件還在載入，請稍候再試');return}
+  const b=e.currentTarget;b.disabled=true;b.textContent='📊 製作中…';
+  try{
+    const pptx=new PptxGenJS();pptx.defineLayout({name:'A4L',width:IN(W),height:IN(H)});pptx.layout='A4L';
+    pptx.title=fileBase();
+    sheetsData.forEach(d=>buildSlide(pptx,d.E));
+    await pptx.writeFile({fileName:fileBase()+'.pptx'});toast('PPT 已下載，可直接修改文字、顏色與位置');
+  }catch(err){console.error(err);toast('PPT 製作失敗，請再試一次')}
+  b.disabled=false;b.textContent='📊 下載可編輯 PPT';
+});
+
+/* 測試用 */
+window.__BH={S,render,genSheet,toSVG,buildSlide,get sheets(){return sheetsData}};
+
+fillSelects();syncVisibility();render();
+})();
+</script>
+</body>
+</html>
