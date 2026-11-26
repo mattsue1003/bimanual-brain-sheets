@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>雙手大腦紙本生成器｜描線・各走各的路・點點順序</title>
-<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本：鏡像描線、雙手各走各的路、雙手點點順序。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
+<title>雙手大腦紙本生成器｜描線・點點・手勢・節奏・找一找</title>
+<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本：鏡像描線、各走各的路、點點順序、手勢操、節奏拍拍、找一找。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -193,7 +193,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <body>
 <header class="mast">
   <h1><span class="big">雙手</span><span class="sub"><b>大腦紙本生成器</b><i>Bimanual Brain Sheets</i></span></h1>
-  <p>A4 橫式紙本，左右手同時描線、走路線、按順序點點。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
+  <p>A4 橫式紙本，六種雙手協調玩法：描線、走路線、點點、比手勢、打節奏、找圖案。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
 </header>
 
 <div class="stage-wrap">
@@ -223,6 +223,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
           <button class="game on" data-g="mirror"><b>雙手鏡像描線</b><small>左右兩條路線一樣（或對稱），兩手一起走</small></button>
           <button class="game" data-g="diff"><b>雙手各走各的路</b><small>左手、右手走不一樣的圖形或路線</small></button>
           <button class="game" data-g="dots"><b>雙手點點順序</b><small>照數字順序，兩手同時、輪流或交錯點</small></button>
+          <button class="game" data-g="gesture"><b>雙手手勢操</b><small>照順序比石頭、剪刀、布，左右手可以不一樣</small></button>
+          <button class="game" data-g="rhythm"><b>雙手節奏拍拍</b><small>看圓點打拍子，上排左手、下排右手</small></button>
+          <button class="game" data-g="find"><b>雙手找一找</b><small>照順序找圖案，兩手各在自己那邊指出來</small></button>
         </div>
       </section>
 
@@ -256,7 +259,8 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
         <div class="row" data-for="dots"><label>每手點數</label><select id="dotN"></select></div>
         <div class="row" data-for="dots"><label>點的位置</label>
           <select id="dotPos"><option value="auto">跟著難度</option><option value="sym">左右對稱</option><option value="asym">左右不同</option></select></div>
-        <div class="row"><label>兩手時序</label>
+        <div class="row" data-for="gesture rhythm find"><label>步數／拍數／要找幾次</label><select id="steps"></select></div>
+        <div class="row" data-for="mirror diff dots"><label>兩手時序</label>
           <select id="timing"><option value="auto">跟著難度</option><option value="sync">同時</option><option value="alt">輪流</option><option value="cross">交錯（反方向）</option></select></div>
         <div class="row" data-for="mirror diff"><label>線條樣式</label>
           <select id="lineStyle"><option value="both">粗軌道＋中線（手指、筆都行）</option><option value="finger">粗軌道（手指）</option><option value="pen">細線（拿筆）</option></select></div>
@@ -277,7 +281,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
       </section>
 
       <section class="pane" data-pane="icons">
-        <p class="lead" data-for="dots">「點點順序」沒有起點、終點圖案，這一項可以跳過。</p>
+        <p class="lead" data-for="dots gesture rhythm find">這個玩法沒有起點、終點圖案，這一項可以跳過。</p>
         <div class="row" data-for="mirror diff"><label for="iconPair">起點／終點</label><select id="iconPair"></select></div>
         <div class="row" data-for="mirror diff"><label>換成自己的圖</label>
           <div class="upl">
@@ -364,32 +368,55 @@ const KID_PAIRS=[['🐰','🥕','小兔子','紅蘿蔔'],['🐶','🦴','小狗'
 const ELDER_PAIRS=[['🏠','🛒','家','市場'],['🏠','🌳','家','公園'],['🚲','🏪','腳踏車','雜貨店'],['☕','🍰','咖啡','蛋糕'],['🌱','🌸','小芽','花'],['🎣','🐟','釣竿','魚'],['🚌','🏞️','公車','風景區'],['🧺','👕','洗衣籃','衣服']];
 const SHAPE_NAME={circle:'圓形',square:'正方形',triangle:'三角形',diamond:'菱形'};
 
+/* 每一級同時變難：格子變細、轉彎變多、路變窄 */
+const LV_GRID={1:[3,3],2:[4,4],3:[5,6],4:[6,7],5:[7,8]};
+const LV_W={1:13,2:12,3:10,4:8,5:6.5};
 const PRESET={
-  mirror:{1:{turns:3,seglen:'mid',mirrorType:'mirror',timing:'sync'},
+  mirror:{1:{turns:2,seglen:'mid',mirrorType:'mirror',timing:'sync'},
           2:{turns:4,seglen:'mid',mirrorType:'same',timing:'sync'},
           3:{turns:6,seglen:'short',mirrorType:'flip',timing:'sync'},
-          4:{turns:7,seglen:'short',mirrorType:'flip',timing:'alt'},
-          5:{turns:8,seglen:'short',mirrorType:'flip',timing:'cross'}},
-  diff:{1:{diffKind:'shape',shapes:null,timing:'sync',turns:3,seglen:'mid'},
-        2:{diffKind:'path',turns:3,seglen:'mid',timing:'sync'},
-        3:{diffKind:'path',turns:5,seglen:'mid',timing:'cross'},
-        4:{diffKind:'path',turns:6,seglen:'short',timing:'alt'},
-        5:{diffKind:'path',turns:7,seglen:'short',timing:'cross'}},
-  dots:{1:{dotN:6,dotPos:'sym',timing:'sync'},
+          4:{turns:9,seglen:'short',mirrorType:'flip',timing:'sync'},
+          5:{turns:12,seglen:'short',mirrorType:'flip',timing:'cross'}},
+  diff:{1:{diffKind:'shape',shapes:null,timing:'sync',turns:2,seglen:'mid'},
+        2:{diffKind:'path',turns:4,seglen:'mid',timing:'sync'},
+        3:{diffKind:'path',turns:6,seglen:'short',timing:'sync'},
+        4:{diffKind:'path',turns:9,seglen:'short',timing:'cross'},
+        5:{diffKind:'path',turns:12,seglen:'short',timing:'cross'}},
+  dots:{1:{dotN:5,dotPos:'sym',timing:'sync'},
         2:{dotN:8,dotPos:'asym',timing:'sync'},
-        3:{dotN:10,dotPos:'asym',timing:'cross'},
-        4:{dotN:12,dotPos:'asym',timing:'alt'},
-        5:{dotN:14,dotPos:'asym',timing:'cross'}}
+        3:{dotN:11,dotPos:'asym',timing:'sync'},
+        4:{dotN:14,dotPos:'asym',timing:'cross'},
+        5:{dotN:16,dotPos:'asym',timing:'cross'}},
+  gesture:{1:{steps:4,voc:2,same:true,timing:'sync'},
+           2:{steps:6,voc:3,same:true,timing:'sync'},
+           3:{steps:6,voc:3,same:false,timing:'sync'},
+           4:{steps:8,voc:4,same:false,timing:'sync'},
+           5:{steps:12,voc:5,same:false,timing:'sync'}},
+  rhythm:{1:{steps:4,lines:2,mode:'both',timing:'sync'},
+          2:{steps:4,lines:3,mode:'alt',timing:'sync'},
+          3:{steps:6,lines:3,mode:'mix',timing:'sync'},
+          4:{steps:8,lines:4,mode:'mix',timing:'sync'},
+          5:{steps:8,lines:4,mode:'mix2',timing:'sync'}},
+  find:{1:{steps:4,n:4,sym:true,two:false,timing:'sync'},
+        2:{steps:5,n:6,sym:false,two:false,timing:'sync'},
+        3:{steps:6,n:8,sym:false,two:false,timing:'sync'},
+        4:{steps:7,n:10,sym:false,two:true,timing:'sync'},
+        5:{steps:8,n:12,sym:false,two:true,timing:'sync'}}
 };
 const LEVEL_HINT={
-  mirror:['','左右對稱、轉 3 次彎，兩手一起走','兩邊方向一樣（不是鏡子），轉 4 次彎','右邊上下顛倒、轉 6 次彎','上下顛倒、轉 7 次彎，兩手輪流走','上下顛倒、轉 8 次彎，右手反方向走'],
-  diff:['','左右繞不同的圖形（隨機）','左右走不同的路線，各轉 3 次彎','不同路線、左轉 5 次右轉 3 次，右手反方向','不同路線、左轉 6 次右轉 4 次，兩手輪流','不同路線、左轉 7 次右轉 5 次，右手反方向'],
-  dots:['','每手 6 個點、位置對稱、同時點','每手 8 個點、位置不同','每手 10 個點、左手往上數右手往下數','每手 12 個點、兩手輪流點','每手 14 個點、左手往上數右手往下數']
+  mirror:['','左右對稱、轉 2 次彎、路很寬，兩手一起走','兩邊方向一樣（不是鏡子）、轉 4 次彎','右邊上下顛倒、轉 6 次彎、路變窄','上下顛倒、轉 9 次彎、路更窄','上下顛倒、轉 12 次彎、窄路，右手還要反方向走'],
+  diff:['','左右繞不同的圖形（隨機）、路很寬','左右走不同的路線，各轉 4 次彎','不同路線、左轉 6 次右轉 4 次、路變窄','不同路線、左轉 9 次右轉 6 次、路更窄，右手反方向','不同路線、左轉 12 次右轉 8 次、窄路，右手反方向'],
+  dots:['','每手 5 個點、位置對稱、同時點','每手 8 個點、左右位置不同','每手 11 個點、左右位置不同','每手 14 個點、左手往上數右手往下數','每手 16 個點、左手往上數右手往下數'],
+  gesture:['','4 步、只有石頭和布，兩手比一樣的','6 步、石頭剪刀布，兩手比一樣的','6 步、石頭剪刀布，左右手比不一樣的','8 步、4 種手勢，左右手不一樣','12 步、5 種手勢，左右手不一樣'],
+  rhythm:['','2 行、每行 4 拍，兩手一起拍','3 行、每行 4 拍，左右手輪流拍','3 行、每行 6 拍，一起拍、單手拍、休息混著來','4 行、每行 8 拍，混合節奏','4 行、每行 8 拍，混合節奏再加「快拍兩下」'],
+  find:['','每邊 4 樣、找 4 次，左右位置對稱','每邊 6 樣、找 5 次，左右位置不同','每邊 8 樣、找 6 次，左右位置不同','每邊 10 樣、找 7 次，左右手要找的順序不一樣','每邊 12 樣、找 8 次，左右手要找的順序不一樣']
 };
+const GESTURES=[['✊','石頭'],['✋','布'],['✌️','剪刀'],['👍','比讚'],['☝️','比一']];
+const PICS=['🍎','🍌','🍇','🍊','🍉','🍓','🍍','🥝','🍑','🍒','🥕','🌽','🍆','🍅','🥦','🍄'];
 
 const S={
   game:'mirror',level:3,style:'elder',count:4,prog:'same',
-  turns:'auto',seglen:'auto',mirrorType:'auto',diffKind:'auto',dotN:'auto',dotPos:'auto',timing:'auto',lineStyle:'both',
+  turns:'auto',steps:'auto',seglen:'auto',mirrorType:'auto',diffKind:'auto',dotN:'auto',dotPos:'auto',timing:'auto',lineStyle:'both',
   title:'',instr:'',instrAuto:true,iconPair:'auto',imgStart:null,imgEnd:null,
   colL:'#028090',colR:'#E8552D',showName:true,showArrow:true,showHand:true,footer:'愛迪樂健康促進團隊'
 };
@@ -413,13 +440,13 @@ function param(name,level){const v=S[name];if(v!=='auto'&&v!==undefined&&v!==nul
 /* ========== 版面 ========== */
 const HALF_L={x:10,y:45,w:134,h:152},HALF_R={x:153,y:45,w:134,h:152};
 const GRID={x0:20,x1:134,y0:70,y1:190}; // 左半格區（mm）
-const COLS=5,ROWS=6;
+const COLS=5,ROWS=6; // 備用格（點點排不下時）
 const cellX=c=>GRID.x0+(c+.5)*(GRID.x1-GRID.x0)/COLS;
 const cellY=r=>GRID.y0+(r+.5)*(GRID.y1-GRID.y0)/ROWS;
 const mirX=x=>W-x, sameX=x=>x+143, flipY=y=>(GRID.y0+GRID.y1-5)-y;
 
 /* 格子上的不重複路線：turns 次轉彎 */
-function gridPath(rng,turns,seglen){
+function gridPath(rng,turns,seglen,COLS,ROWS){
   const rng2={short:[1,2],mid:[1,3],long:[2,4]}[seglen]||[1,3];
   const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
   for(let t=turns;t>=0;t--){
@@ -450,7 +477,7 @@ function gridPath(rng,turns,seglen){
       }
     }
   }
-  return stretch([[0,0],[4,0],[4,5]]);
+  return stretch([[0,0],[COLS-1,0],[COLS-1,ROWS-1]]);
 }
 /* 把路線撐滿整個半邊 */
 function stretch(corners){
@@ -502,7 +529,7 @@ function genSheet(seed,level,idx){
   // 外框
   E.push({t:'rect',x:5,y:5,w:W-10,h:H-10,r:kid?8:3,stroke:kid?'#F4A93C':'#9FB3B7',sw:kid?1.2:.8,dash:kid?'3 2':null,fill:'none'});
   // 標題
-  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序'}[S.game];
+  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序',gesture:kid?'雙手猜拳操':'雙手手勢操',rhythm:kid?'雙手拍拍樂':'雙手節奏拍拍',find:kid?'雙手找一找':'雙手找一找'}[S.game];
   const title=(S.title||autoTitle);
   const tSize=kid?8.5:9.5;
   E.push({t:'text',x:14,y:9.5,w:150,h:13,text:title,size:tSize,bold:true,color:ink});
@@ -515,10 +542,13 @@ function genSheet(seed,level,idx){
   const info={}; // 給說明文字用
   // 半邊底與標籤
   const halfFill=(c)=>tint(c,.93);
+  const halves=S.game!=='rhythm';
+  if(halves){
   E.push({t:'rect',x:HALF_L.x,y:HALF_L.y,w:HALF_L.w,h:HALF_L.h,r:kid?7:3,fill:halfFill(cL),stroke:'none'});
   E.push({t:'rect',x:HALF_R.x,y:HALF_R.y,w:HALF_R.w,h:HALF_R.h,r:kid?7:3,fill:halfFill(cR),stroke:'none'});
   E.push({t:'line',pts:[[W/2,HALF_L.y+2],[W/2,HALF_L.y+HALF_L.h-2]],color:'#C9D4D6',w:.6,dash:'2 2'});
-  if(S.showHand){
+  }
+  if(halves&&S.showHand){
     const hs=kid?5:5.6;
     E.push({t:'chip',x:HALF_L.x+HALF_L.w/2-17,y:HALF_L.y+3,w:34,h:10,text:'✋ 左手',size:hs,fill:cL,color:'#FFFFFF',bold:true});
     E.push({t:'chip',x:HALF_R.x+HALF_R.w/2-17,y:HALF_R.y+3,w:34,h:10,text:'右手 ✋',size:hs,fill:cR,color:'#FFFFFF',bold:true});
@@ -527,6 +557,9 @@ function genSheet(seed,level,idx){
   info.timing=timing;
 
   if(S.game==='dots'){genDots(E,rng,level,timing,info,kid)}
+  else if(S.game==='gesture'){genGesture(E,rng,level,info,kid)}
+  else if(S.game==='rhythm'){genRhythm(E,rng,level,info,kid)}
+  else if(S.game==='find'){genFind(E,rng,level,info,kid)}
   else{genPaths(E,rng,level,timing,info,kid,idx)}
 
   // 說明文字
@@ -539,25 +572,41 @@ function genSheet(seed,level,idx){
   return{E,info};
 }
 
-function trackElems(E,pts,col,kid,closed){
+function trackElems(E,pts,col,kid,closed,tw){
   const ls=S.lineStyle;
-  if(ls!=='pen')E.push({t:'line',pts,color:tint(col,.62),w:kid?10:11,cap:true});
+  if(ls!=='pen')E.push({t:'line',pts,color:tint(col,.62),w:tw,cap:true});
   if(ls==='both')E.push({t:'line',pts,color:col,w:1.1,dash:'2.4 1.8'});
   if(ls==='pen')E.push({t:'line',pts,color:col,w:1.4,dash:'2.4 1.8'});
   if(ls==='finger')E.push({t:'line',pts,color:tint(col,.35),w:.5});
 }
-function arrowsOn(E,pts,col,n,fr){
+function arrowsOn(E,pts,col,n,fr,as){
   if(!S.showArrow)return;
   const fs=fr||Array.from({length:n},(_,k)=>(k+1)/(n+1));
-  for(const f of fs){const p=pointAt(pts,f);E.push({t:'poly',pts:arrowPoly(p.x,p.y,p.ang,3.4),fill:shade(col,.15)})}
+  for(const f of fs){const p=pointAt(pts,f);E.push({t:'poly',pts:arrowPoly(p.x,p.y,p.ang,as||3.4),fill:shade(col,.15)})}
 }
-function iconAt(E,x,y,which,emoji,kid,col,label){
+function iconAt(E,x,y,which,emoji,kid,col,label,s,above){
   const img=which==='start'?S.imgStart:S.imgEnd;
-  const s=kid?14:13;
+  s=s||(kid?14:13);
   E.push({t:'circle',cx:x,cy:y,r:s/2+1.2,fill:'#FFFFFF',stroke:col,sw:.9});
   if(img)E.push({t:'image',x:x-s/2+1,y:y-s/2+1,w:s-2,h:s-2,src:img});
   else E.push({t:'icon',x:x-s/2,y:y-s/2,s,emoji});
-  if(label)E.push({t:'chip',x:x-7,y:y+s/2+0.8,w:14,h:5.2,text:label,size:3.2,fill:col,color:'#FFFFFF',bold:true});
+  if(label)E.push({t:'chip',x:x-7,y:above?y-s/2-.8-5.2:y+s/2+0.8,w:14,h:5.2,text:label,size:3.2,fill:col,color:'#FFFFFF',bold:true});
+}
+/* 「起點／終點」標籤放上面還是下面：挑離路線比較遠的那邊 */
+function chipAbove(pts,atEnd,s){
+  const P=atEnd?pts.slice().reverse():pts,p=P[0],off=s/2+.8+2.6;
+  if(p[1]+off+2.6>HALF_L.y+HALF_L.h-1)return true;
+  if(p[1]-off-2.6<HALF_L.y+14.5)return false;
+  let acc=0,dB=1e9,dA=1e9;
+  const rd=(x,y,cy)=>Math.hypot(Math.max(Math.abs(x-p[0])-7,0),Math.max(Math.abs(y-cy)-2.6,0));
+  for(let i=1;i<P.length;i++){
+    const A=P[i-1],B=P[i],L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.max(1,Math.ceil(L/1.5));
+    for(let k=1;k<=n;k++){const x=A[0]+(B[0]-A[0])*k/n,y=A[1]+(B[1]-A[1])*k/n;
+      if(acc+L*k/n<s/2+1.5)continue;
+      dB=Math.min(dB,rd(x,y,p[1]+off));dA=Math.min(dA,rd(x,y,p[1]-off))}
+    acc+=L;
+  }
+  return dA>dB;
 }
 function checkpoints(E,pts,col){pts.forEach((p,i)=>E.push({t:'num',cx:p[0],cy:p[1],r:4.6,fill:'#FFFFFF',stroke:col,sw:.9,text:String(i+1),size:4.8,color:shade(col,.3),bold:true}))}
 
@@ -566,10 +615,11 @@ function genPaths(E,rng,level,timing,info,kid,idx){
   let pair=S.iconPair==='auto'?pick(rng,pairs):pairs[+S.iconPair]||pairs[0];
   info.pair=pair;
   const turns=+param('turns',level),seglen=param('seglen',level);
+  const[gc,gr]=LV_GRID[level],tw=LV_W[level],cr=Math.max(3.5,tw*.65);
   let left,right,lc,rc,closed=false,shapes=null;
   if(S.game==='mirror'){
     const mt=param('mirrorType',level);info.mirrorType=mt;
-    const corners=gridPath(rng,turns,seglen);
+    const corners=gridPath(rng,turns,seglen,gc,gr);
     const tf=mt==='mirror'?(p=>[mirX(p[0]),p[1]]):mt==='same'?(p=>[sameX(p[0]),p[1]]):(p=>[mirX(p[0]),flipY(p[1])]);
     lc=corners;rc=corners.map(tf);
   }else{
@@ -584,43 +634,39 @@ function genPaths(E,rng,level,timing,info,kid,idx){
       const Ls=shapePts(sh[0],(GRID.x0+GRID.x1)/2,cy,R),Rs=shapePts(sh[1],W-(GRID.x0+GRID.x1)/2,cy,R);
       left=Ls.pts;right=Rs.pts;lc=Ls.corners;rc=Rs.corners;
     }else{
-      const t2=level>=3&&S.turns==='auto'?Math.max(1,turns-2):turns;
-      lc=gridPath(rng,turns,seglen);
-      rc=gridPath(rng,t2,seglen).map(p=>[sameX(p[0]),p[1]]);
+      const t2=level>=3&&S.turns==='auto'?Math.max(1,Math.round(turns*.67)):turns;
+      lc=gridPath(rng,turns,seglen,gc,gr);
+      rc=gridPath(rng,t2,seglen,gc,gr).map(p=>[sameX(p[0]),p[1]]);
       info.turnsL=lc.length-2;info.turnsR=rc.length-2;
     }
   }
-  if(!closed){left=roundCorners(lc);right=roundCorners(rc);info.turns=lc.length-2}
+  if(!closed){left=roundCorners(lc,cr);right=roundCorners(rc,cr);info.turns=lc.length-2}
   if(timing==='cross'){right=right.slice().reverse();if(!closed)rc=rc.slice().reverse();else rc=rc.slice().reverse()}
-  trackElems(E,left,S.colL,kid,closed);trackElems(E,right,S.colR,kid,closed);
+  trackElems(E,left,S.colL,kid,closed,tw);trackElems(E,right,S.colR,kid,closed,tw);
+  const as=Math.min(3.4,Math.max(2.3,tw*.36));
   const nCp=closed?3:Math.max(2,Math.min(5,Math.round(pathLen(left)/55)));
   const altFr=timing==='alt'?Array.from({length:nCp+1},(_,k)=>(k+.5)/(nCp+1)):null;
   const nA=closed?4:Math.max(2,Math.min(4,Math.round(pathLen(left)/45)));
-  arrowsOn(E,left,S.colL,nA,altFr);arrowsOn(E,right,S.colR,closed?4:Math.max(2,Math.min(4,Math.round(pathLen(right)/45))),altFr);
+  arrowsOn(E,left,S.colL,nA,altFr,as);arrowsOn(E,right,S.colR,closed?4:Math.max(2,Math.min(4,Math.round(pathLen(right)/45))),altFr,as);
   if(timing==='alt'){
     const at=(pts)=>Array.from({length:nCp},(_,k)=>{const q=pointAt(pts,(k+1)/(nCp+1));return[q.x,q.y]});
     const cpL=at(left),cpR=at(right);
     checkpoints(E,cpL,S.colL);checkpoints(E,cpR,S.colR);info.cpN=cpL.length;
   }
-  const lb=kid?null:null;
-  if(closed){
-    iconAt(E,left[0][0],left[0][1],'start',pair[0],kid,S.colL,'起點');
-    iconAt(E,right[0][0],right[0][1],'start',pair[0],kid,S.colR,'起點');
-  }else{
-    iconAt(E,left[0][0],left[0][1],'start',pair[0],kid,S.colL,'起點');
-    iconAt(E,left[left.length-1][0],left[left.length-1][1],'end',pair[1],kid,S.colL,'終點');
-    iconAt(E,right[0][0],right[0][1],'start',pair[0],kid,S.colR,'起點');
-    iconAt(E,right[right.length-1][0],right[right.length-1][1],'end',pair[1],kid,S.colR,'終點');
-  }
+  const isz=level>=4?11:(kid?14:13);
+  const put=(pts,atEnd,which,emoji,col,label)=>{const q=atEnd?pts[pts.length-1]:pts[0];iconAt(E,q[0],q[1],which,emoji,kid,col,label,isz,closed?false:chipAbove(pts,atEnd,isz))};
+  put(left,false,'start',pair[0],S.colL,'起點');put(right,false,'start',pair[0],S.colR,'起點');
+  if(!closed){put(left,true,'end',pair[1],S.colL,'終點');put(right,true,'end',pair[1],S.colR,'終點')}
   info.closed=closed;
 }
 
-function placeDots(rng,n,minD,r){
+function placeDots(rng,n,minD,r,yTop){
+  yTop=yTop||GRID.y0+4;
   const floor=2*r+2.5;
   for(let tries=0;tries<300;tries++){
     const pts=[];let fail=0;
     while(pts.length<n&&fail<4000){
-      const x=GRID.x0+6+rng()*(GRID.x1-GRID.x0-12),y=GRID.y0+4+rng()*(GRID.y1-GRID.y0-8);
+      const x=GRID.x0+6+rng()*(GRID.x1-GRID.x0-12),y=yTop+rng()*(GRID.y1-4-yTop);
       if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>=minD))pts.push([x,y]);else fail++;
     }
     if(pts.length===n)return pts;
@@ -649,8 +695,8 @@ function putAt(nums,num,i){const k=nums.indexOf(num);[nums[k],nums[i]]=[nums[i],
 function genDots(E,rng,level,timing,info,kid){
   const n=+param('dotN',level),pos=param('dotPos',level);
   info.n=n;info.pos=pos;
-  const r=kid?7:8;
-  const minD=n<=6?30:n<=8?26:n<=10?23:n<=12?21:19.5;
+  const r=(kid?7:8)-(n>=15?1:0);
+  const minD=n<=6?30:n<=8?26:n<=10?23:n<=12?21:n<=14?19.5:17.5;
   const sym=pos==='sym';
   const Lp=placeDots(rng,n,minD,r);
   const Rp=sym?Lp.map(p=>[mirX(p[0]),p[1]]):placeDots(rng,n,minD,r).map(p=>[sameX(p[0]),p[1]]);
@@ -672,8 +718,96 @@ function genDots(E,rng,level,timing,info,kid){
   E.push({t:'chip',x:Rp[sR.i][0]-CHIP_W/2,y:sR.y0,w:CHIP_W,h:CHIP_H,text:'起點',size:3.2,fill:S.colR,color:'#FFFFFF',bold:true});
 }
 
+/* 手勢操：照順序，兩手同時比手勢 */
+function genGesture(E,rng,level,info,kid){
+  const P=PRESET.gesture[level],n=+param('steps',level),voc=GESTURES.slice(0,P.voc);
+  info.n=n;info.same=P.same;info.voc=voc.map(g=>g[1]);
+  const cols=n<=8?2:3,rows=Math.ceil(n/cols),X0=18,X1=136,Y0=62,Y1=193,gap=3;
+  const cw=(X1-X0-gap*(cols-1))/cols,ch=(Y1-Y0-gap*(rows-1))/rows;
+  const L=[],R=[];
+  for(let i=0;i<n;i++){
+    let a;do{a=pick(rng,voc)}while(i&&a===L[i-1]);L.push(a);
+    if(P.same)R.push(a);else{let b,t=0;do{b=pick(rng,voc);t++}while(b===a||(t<8&&i&&b===R[i-1]));R.push(b)}
+  }
+  const es=Math.min(cw*.62,(ch-11)*.86),ls=Math.min(4.6,ch*.13);
+  const cell=(i,g,col,dx)=>{
+    const x=X0+dx+(i%cols)*(cw+gap),y=Y0+Math.floor(i/cols)*(ch+gap);
+    E.push({t:'rect',x,y,w:cw,h:ch,r:kid?5:3,fill:'#FFFFFF',stroke:tint(col,.55),sw:.6});
+    E.push({t:'num',cx:x+6.2,cy:y+6.2,r:4.2,fill:col,stroke:col,sw:.4,text:String(i+1),size:4.6,color:'#FFFFFF',bold:true});
+    const top=y+(ch-es-ls*1.6)/2;
+    E.push({t:'icon',x:x+cw/2-es/2,y:top,s:es,emoji:g[0]});
+    E.push({t:'text',x,y:top+es+.6,w:cw,h:ls*1.4,text:g[1],size:+ls.toFixed(1),color:shade(col,.35),align:'center',bold:true});
+  };
+  for(let i=0;i<n;i++){cell(i,L[i],S.colL,0);cell(i,R[i],S.colR,143)}
+}
+/* 節奏拍拍：一格一拍，上排左手、下排右手 */
+function genRhythm(E,rng,level,info,kid){
+  const P=PRESET.rhythm[level],beats=+param('steps',level),lines=P.lines,mode=P.mode;
+  info.mode=mode;info.beats=beats;
+  const X0=10,X1=287,Y0=45,Y1=197,gap=4,lh=(Y1-Y0-gap*(lines-1))/lines,lab=S.showHand?24:5,cw=(X1-X0-lab-5)/beats;
+  const r=Math.min(cw*.36,(lh-7)*.19,9.5);
+  for(let li=0;li<lines;li++){
+    const y=Y0+li*(lh+gap),yL=y+6+(lh-7)*.27,yR=y+6+(lh-7)*.76;
+    E.push({t:'rect',x:X0,y,w:X1-X0,h:lh,r:kid?6:3,fill:'#FAF9F6',stroke:'#D5DCDD',sw:.5});
+    E.push({t:'rect',x:X0+1.5,y:yL-r-2,w:X1-X0-3,h:2*r+4,r:r+2,fill:tint(S.colL,.92),stroke:'none'});
+    E.push({t:'rect',x:X0+1.5,y:yR-r-2,w:X1-X0-3,h:2*r+4,r:r+2,fill:tint(S.colR,.92),stroke:'none'});
+    if(S.showHand){
+      E.push({t:'chip',x:X0+4,y:yL-4.2,w:18,h:8.4,text:'左手',size:4.4,fill:S.colL,color:'#FFFFFF',bold:true});
+      E.push({t:'chip',x:X0+4,y:yR-4.2,w:18,h:8.4,text:'右手',size:4.4,fill:S.colR,color:'#FFFFFF',bold:true});
+    }
+    let prevRest=true,side=rng()<.5?0:1;
+    for(let b=0;b<beats;b++){
+      let l=0,rt=0;
+      if(mode==='both'){if(b&&!prevRest&&rng()<.22){}else{l=rt=1}}
+      else if(mode==='alt'){if(b&&rng()<.25)side=1-side;if(side===0)l=1;else rt=1;side=1-side}
+      else{const k=rng();if(k<.3)l=1;else if(k<.6)rt=1;else if(k<.9||prevRest)l=rt=1;
+        if(mode==='mix2'){if(l&&rng()<.28)l=2;if(rt&&rng()<.28)rt=2}}
+      prevRest=!l&&!rt;
+      const cx=X0+lab+2.5+(b+.5)*cw;
+      E.push({t:'text',x:cx-6,y:y+1.2,w:12,h:4.2,text:String(b+1),size:3.4,color:'#8A9799',align:'center'});
+      const tap=(v,cy,col)=>{
+        if(v===2)E.push({t:'num',cx,cy,r,fill:col,stroke:shade(col,.2),sw:.8,text:'2',size:+(r*1.15).toFixed(1),color:'#FFFFFF',bold:true});
+        else if(v===1)E.push({t:'circle',cx,cy,r,fill:col,stroke:shade(col,.2),sw:.8});
+        else E.push({t:'circle',cx,cy,r:r*.62,fill:'#FFFFFF',stroke:tint(col,.45),sw:.8});
+      };
+      tap(l,yL,S.colL);tap(rt,yR,S.colR);
+    }
+  }
+}
+/* 找一找：照上面的順序，兩手各自在自己那邊找到同一樣東西 */
+function genFind(E,rng,level,info,kid){
+  const P=PRESET.find[level],m=+param('steps',level),n=P.n;
+  info.n=n;info.m=m;info.two=P.two;
+  const pics=shuffle(rng,PICS).slice(0,n);
+  const order=()=>{const o=[];while(o.length<m){for(const x of shuffle(rng,pics)){if(o.length<m&&x!==o[o.length-1])o.push(x)}}return o};
+  const oL=order(),oR=P.two?order():oL;
+  if(P.two)for(let i=0;i<m;i++)if(oR[i]===oL[i]){const j=(i+1)%m;[oR[i],oR[j]]=[oR[j],oR[i]]}
+  const rowH=10.5,rowsN=P.two?2:1,sy=60.5,sh=rowsN*rowH+2,sx=24,sw=W-48;
+  E.push({t:'rect',x:sx,y:sy,w:sw,h:sh,r:kid?5:3,fill:'#FFFFFF',stroke:'#C9D4D6',sw:.6});
+  const step=Math.min(26,(sw-30)/m),x0=sx+26+((sw-30)-step*m)/2;
+  const row=(o,ri,label,col)=>{
+    const cy=sy+1+rowH*(ri+.5);
+    E.push({t:'chip',x:sx+3,y:cy-3.4,w:18,h:6.8,text:label,size:3.8,fill:col,color:'#FFFFFF',bold:true});
+    o.forEach((em,i)=>{
+      const cx=x0+(i+.5)*step;
+      E.push({t:'icon',x:cx-4.4,y:cy-4.4,s:8.8,emoji:em});
+      if(i<m-1)E.push({t:'text',x:cx+step/2-3,y:cy-3.1,w:6,h:5,text:'›',size:5,color:'#9AA9AC',align:'center'});
+    });
+  };
+  if(P.two){row(oL,0,'左手',S.colL);row(oR,1,'右手',S.colR)}else row(oL,0,'順序','#12343B');
+  const r=n>=11?7:8,minD=n<=4?34:n<=6?28:n<=8?24:n<=10?21:19,top=sy+sh+4+r;
+  const Lp=placeDots(rng,n,minD,r,top);
+  const Rp=P.sym?Lp.map(q=>[mirX(q[0]),q[1]]):placeDots(rng,n,minD,r,top).map(q=>[sameX(q[0]),q[1]]);
+  const Rpic=P.sym?pics:shuffle(rng,pics);
+  const put=(q,em,col)=>{E.push({t:'circle',cx:q[0],cy:q[1],r,fill:'#FFFFFF',stroke:col,sw:1});E.push({t:'icon',x:q[0]-r*.95,y:q[1]-r*.95,s:r*1.9,emoji:em})};
+  Lp.forEach((q,i)=>put(q,pics[i],S.colL));Rp.forEach((q,i)=>put(q,Rpic[i],S.colR));
+}
+
 function autoInstr(info,kid){
   const T=info.timing;
+  if(S.game==='gesture')return'照 1、2、3…的順序，兩手同時比出格子裡的手勢：左手看左邊、右手看右邊。'+(info.same?'這一張兩手比的都一樣。':'注意，左右手比的不一樣！')+'做順了就跟著拍子越比越快。';
+  if(S.game==='rhythm')return'從左到右，一格一拍。上排是左手、下排是右手：實心圓就拍一下桌子（或大腿），小空心圓休息；上下都是實心就兩手一起拍。'+(info.mode==='mix2'?'圓圈裡寫 2 就快拍兩下。':'');
+  if(S.game==='find')return info.two?'上排是左手要找的順序、下排是右手的。兩手同時各找各的，都指到了，再一起找下一樣。':'照上面的順序一樣一樣找：左手在左邊找、右手在右邊找，兩手同時指到同一樣東西，再找下一樣。';
   if(S.game==='dots'){
     const n=info.n;
     let s;
@@ -828,16 +962,17 @@ function buildHands(){
 }
 
 /* 每根手指目前的值 */
-const GAME_NAME={mirror:'鏡像描線',diff:'各走各的路',dots:'點點順序'};
-const ADV_KEYS=['turns','seglen','mirrorType','diffKind','dotN','dotPos','timing'];
+const GAME_NAME={mirror:'鏡像描線',diff:'各走各的路',dots:'點點順序',gesture:'手勢操',rhythm:'節奏拍拍',find:'找一找'};
+const ADV_KEYS=['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing'];
+const ADV_FOR={turns:'mirror diff',steps:'gesture rhythm find',seglen:'mirror diff',mirrorType:'mirror',diffKind:'diff',dotN:'dots',dotPos:'dots',timing:'mirror diff dots'};
 function fingerVal(k){
   if(k==='game')return GAME_NAME[S.game];
   if(k==='level')return'第 '+S.level+' 級'+LEVEL_NAME[S.level];
   if(k==='count')return S.count+' 張'+(S.prog==='up'&&S.count>1?'漸進':'');
-  if(k==='adv'){const n=ADV_KEYS.filter(x=>S[x]!=='auto').length+(S.lineStyle!=='both'?1:0);return n?'已調 '+n+' 項':'跟著難度'}
+  if(k==='adv'){const n=ADV_KEYS.filter(x=>S[x]!=='auto'&&ADV_FOR[x].includes(S.game)).length+(S.lineStyle!=='both'&&'mirror diff'.includes(S.game)?1:0);return n?'已調 '+n+' 項':'跟著難度'}
   if(k==='style')return S.style==='kid'?'兒童可愛':'長者清楚';
   if(k==='text')return(S.title||!S.instrAuto)?'已修改':'自動';
-  if(k==='icons'){if(S.game==='dots')return'不適用';if(S.imgStart||S.imgEnd)return'自己的圖';if(S.iconPair==='auto')return'每張隨機';const p=(S.style==='kid'?KID_PAIRS:ELDER_PAIRS)[+S.iconPair];return p?p[2]+'到'+p[3]:'每張隨機'}
+  if(k==='icons'){if(S.game!=='mirror'&&S.game!=='diff')return'不適用';if(S.imgStart||S.imgEnd)return'自己的圖';if(S.iconPair==='auto')return'每張隨機';const p=(S.style==='kid'?KID_PAIRS:ELDER_PAIRS)[+S.iconPair];return p?p[2]+'到'+p[3]:'每張隨機'}
   if(k==='colors')return'<i class="sw" style="background:'+S.colL+'"></i><i class="sw" style="background:'+S.colR+'"></i>';
   if(k==='show'){const n=['showName','showArrow','showHand'].filter(x=>S[x]).length;return n===3?'全部顯示':'顯示 '+n+' 項'}
   if(k==='footer'){const t=Array.from(S.footer.trim());return t.length?esc(t.slice(0,9).join(''))+(t.length>9?'…':''):'不顯示'}
@@ -876,8 +1011,9 @@ function syncVisibility(){
   document.querySelectorAll('[data-for]').forEach(el=>{el.style.display=el.dataset.for.split(' ').includes(S.game)?'':'none'});
 }
 function fillSelects(){
-  $('turns').innerHTML='<option value="auto">跟著難度</option>'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'">'+n+' 次</option>').join('');
-  $('dotN').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(n=>'<option value="'+n+'">'+n+' 個</option>').join('');
+  $('turns').innerHTML='<option value="auto">跟著難度</option>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n=>'<option value="'+n+'">'+n+' 次</option>').join('');
+  $('steps').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+  $('dotN').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(n=>'<option value="'+n+'">'+n+' 個</option>').join('');
   fillPairs();
 }
 function fillPairs(){
@@ -922,7 +1058,7 @@ function bindSeg(containerId,attr,key,after){
 bindSeg('games','data-g','game',()=>{syncVisibility();if(S.instrAuto)S.instr=''});
 bindSeg('levels','data-l','level');
 bindSeg('styleSeg','data-s','style',fillPairs);
-['turns','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;render()}));
+['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;render()}));
 function setCount(v){v=Math.max(1,Math.min(30,+v||1));$('count').value=v;S.count=v;render()}
 $('count').addEventListener('change',e=>setCount(e.target.value));
 $('cMinus').addEventListener('click',()=>setCount(S.count-1));
@@ -954,7 +1090,7 @@ $('btnReset').addEventListener('click',()=>{
   Object.assign(S,S0);
   [['games','data-g',S.game],['levels','data-l',String(S.level)],['styleSeg','data-s',S.style]].forEach(([id,at,v])=>$(id).querySelectorAll('['+at+']').forEach(b=>b.classList.toggle('on',b.getAttribute(at)===v)));
   fillPairs();
-  ['turns','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog','count','title','colL','colR','footer'].forEach(id=>{$(id).value=S[id]});
+  ['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog','count','title','colL','colR','footer'].forEach(id=>{$(id).value=S[id]});
   $('instr').value='';['instrAuto','showName','showArrow','showHand'].forEach(id=>{$(id).checked=S[id]});
   ['imgStart','clrStart','imgEnd','clrEnd'].forEach(id=>{$(id).hidden=true});
   pvIdx=0;syncVisibility();render();toast('已回到原始設定');
@@ -962,7 +1098,7 @@ $('btnReset').addEventListener('click',()=>{
 $('regen').addEventListener('click',()=>{seeds=seeds.map(newSeed);render();toast('已重新產生 '+S.count+' 張')});
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
-const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序'}[S.game])+'_第'+S.level+'級';
+const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序',gesture:'雙手手勢操',rhythm:'雙手節奏拍拍',find:'雙手找一找'}[S.game])+'_第'+S.level+'級';
 
 /* 列印 */
 $('btnPrint').addEventListener('click',()=>{
