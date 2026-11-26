@@ -128,9 +128,9 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 30px}
     <div class="sec">
       <h3><span class="n">2</span>難度</h3>
       <div class="levels" id="levels">
-        <button class="lv on" data-l="1">1<small>入門</small></button>
+        <button class="lv" data-l="1">1<small>入門</small></button>
         <button class="lv" data-l="2">2<small>簡單</small></button>
-        <button class="lv" data-l="3">3<small>中等</small></button>
+        <button class="lv on" data-l="3">3<small>中等</small></button>
         <button class="lv" data-l="4">4<small>進階</small></button>
         <button class="lv" data-l="5">5<small>挑戰</small></button>
       </div>
@@ -161,8 +161,8 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 30px}
     <div class="sec">
       <h3><span class="n">3</span>風格</h3>
       <div class="seg" id="styleSeg">
-        <button data-s="kid" class="on">🐰 兒童可愛</button>
-        <button data-s="elder">🌸 長者清楚</button>
+        <button data-s="kid">🐰 兒童可愛</button>
+        <button data-s="elder" class="on">🌸 長者清楚</button>
       </div>
     </div>
 
@@ -225,30 +225,30 @@ const ELDER_PAIRS=[['🏠','🛒','家','市場'],['🏠','🌳','家','公園']
 const SHAPE_NAME={circle:'圓形',square:'正方形',triangle:'三角形',diamond:'菱形'};
 
 const PRESET={
-  mirror:{1:{turns:1,seglen:'long',mirrorType:'mirror',timing:'sync'},
-          2:{turns:2,seglen:'mid',mirrorType:'mirror',timing:'sync'},
-          3:{turns:4,seglen:'mid',mirrorType:'mirror',timing:'alt'},
-          4:{turns:4,seglen:'mid',mirrorType:'same',timing:'sync'},
-          5:{turns:6,seglen:'short',mirrorType:'flip',timing:'sync'}},
-  diff:{1:{diffKind:'shape',shapes:['circle','square'],timing:'sync',turns:2,seglen:'mid'},
-        2:{diffKind:'shape',shapes:null,timing:'sync',turns:2,seglen:'mid'},
-        3:{diffKind:'path',turns:2,seglen:'long',timing:'sync'},
-        4:{diffKind:'path',turns:4,seglen:'mid',timing:'alt'},
-        5:{diffKind:'path',turns:5,seglen:'mid',timing:'cross'}},
-  dots:{1:{dotN:4,dotPos:'sym',timing:'sync'},
-        2:{dotN:6,dotPos:'sym',timing:'sync'},
-        3:{dotN:6,dotPos:'asym',timing:'sync'},
-        4:{dotN:8,dotPos:'asym',timing:'alt'},
-        5:{dotN:10,dotPos:'asym',timing:'cross'}}
+  mirror:{1:{turns:3,seglen:'mid',mirrorType:'mirror',timing:'sync'},
+          2:{turns:4,seglen:'mid',mirrorType:'same',timing:'sync'},
+          3:{turns:6,seglen:'short',mirrorType:'flip',timing:'sync'},
+          4:{turns:7,seglen:'short',mirrorType:'flip',timing:'alt'},
+          5:{turns:8,seglen:'short',mirrorType:'flip',timing:'cross'}},
+  diff:{1:{diffKind:'shape',shapes:null,timing:'sync',turns:3,seglen:'mid'},
+        2:{diffKind:'path',turns:3,seglen:'mid',timing:'sync'},
+        3:{diffKind:'path',turns:5,seglen:'mid',timing:'cross'},
+        4:{diffKind:'path',turns:6,seglen:'short',timing:'alt'},
+        5:{diffKind:'path',turns:7,seglen:'short',timing:'cross'}},
+  dots:{1:{dotN:6,dotPos:'sym',timing:'sync'},
+        2:{dotN:8,dotPos:'asym',timing:'sync'},
+        3:{dotN:10,dotPos:'asym',timing:'cross'},
+        4:{dotN:12,dotPos:'asym',timing:'alt'},
+        5:{dotN:14,dotPos:'asym',timing:'cross'}}
 };
 const LEVEL_HINT={
-  mirror:['','左右對稱、只轉 1 次彎，兩手一起走','左右對稱、轉 2 次彎','左右對稱、轉 4 次彎，兩手輪流走','兩邊方向一樣（不是鏡子），轉 4 次彎','上下顛倒、轉 6 次彎'],
-  diff:['','左手繞圓形、右手繞正方形','左右繞不同的圖形（隨機）','左右走不同的路線，各轉 2 次彎','不同路線、轉 4 次彎，兩手輪流','不同路線、轉 5 次彎，右手反方向'],
-  dots:['','每手 4 個點、位置對稱、同時點','每手 6 個點、位置對稱','每手 6 個點、位置不同','每手 8 個點、兩手輪流點','每手 10 個點、左手往上數右手往下數']
+  mirror:['','左右對稱、轉 3 次彎，兩手一起走','兩邊方向一樣（不是鏡子），轉 4 次彎','右邊上下顛倒、轉 6 次彎','上下顛倒、轉 7 次彎，兩手輪流走','上下顛倒、轉 8 次彎，右手反方向走'],
+  diff:['','左右繞不同的圖形（隨機）','左右走不同的路線，各轉 3 次彎','不同路線、左轉 5 次右轉 3 次，右手反方向','不同路線、左轉 6 次右轉 4 次，兩手輪流','不同路線、左轉 7 次右轉 5 次，右手反方向'],
+  dots:['','每手 6 個點、位置對稱、同時點','每手 8 個點、位置不同','每手 10 個點、左手往上數右手往下數','每手 12 個點、兩手輪流點','每手 14 個點、左手往上數右手往下數']
 };
 
 const S={
-  game:'mirror',level:1,style:'kid',count:4,prog:'same',
+  game:'mirror',level:3,style:'elder',count:4,prog:'same',
   turns:'auto',seglen:'auto',mirrorType:'auto',diffKind:'auto',dotN:'auto',dotPos:'auto',timing:'auto',lineStyle:'both',
   title:'',instr:'',instrAuto:true,iconPair:'auto',imgStart:null,imgEnd:null,
   colL:'#028090',colR:'#E8552D',showName:true,showArrow:true,showHand:true,footer:'愛迪樂健康促進團隊'
@@ -304,7 +304,9 @@ function gridPath(rng,turns,seglen){
       if(ok&&corners.length>=2){
         // 路線至少要有一定長度
         let len=0;for(let i=1;i<corners.length;i++)len+=Math.abs(corners[i][0]-corners[i-1][0])+Math.abs(corners[i][1]-corners[i-1][1]);
-        if(len>=Math.min(3+t,8)||att>2000)return stretch(corners);
+        const a=corners[0],z=corners[corners.length-1];
+        const far=Math.abs(a[0]-z[0])+Math.abs(a[1]-z[1])>=3;
+        if((len>=Math.min(3+t,8)&&far)||att>2000)return stretch(corners);
       }
     }
   }
@@ -435,14 +437,14 @@ function genPaths(E,rng,level,timing,info,kid,idx){
     if(kind==='shape'){
       closed=true;
       let sh=PRESET.diff[level].shapes;
-      if(!sh||S.diffKind==='shape'&&level>1){const all=['circle','square','triangle','diamond'];const a=shuffle(rng,all);sh=[a[0],a[1]]}
+      if(!sh||S.diffKind==='shape'){const all=['circle','square','triangle','diamond'];const a=shuffle(rng,all);sh=[a[0],a[1]]}
       if(!sh)sh=['circle','square'];
       shapes=sh;info.shapes=sh;
       const cy=(GRID.y0+GRID.y1)/2+2,R=40;
       const Ls=shapePts(sh[0],(GRID.x0+GRID.x1)/2,cy,R),Rs=shapePts(sh[1],W-(GRID.x0+GRID.x1)/2,cy,R);
       left=Ls.pts;right=Rs.pts;lc=Ls.corners;rc=Rs.corners;
     }else{
-      const t2=level>=5&&S.turns==='auto'?Math.max(1,turns-2):turns;
+      const t2=level>=3&&S.turns==='auto'?Math.max(1,turns-2):turns;
       lc=gridPath(rng,turns,seglen);
       rc=gridPath(rng,t2,seglen).map(p=>[sameX(p[0]),p[1]]);
       info.turnsL=lc.length-2;info.turnsR=rc.length-2;
@@ -489,7 +491,7 @@ function genDots(E,rng,level,timing,info,kid){
   const n=+param('dotN',level),pos=param('dotPos',level);
   info.n=n;info.pos=pos;
   const r=kid?7:8;
-  const minD=n<=6?30:n<=8?26:n<=10?23:21;
+  const minD=n<=6?30:n<=8?26:n<=10?23:n<=12?21:19;
   const Lp=placeDots(rng,n,minD);
   const Rp=pos==='sym'?Lp.map(p=>[mirX(p[0]),p[1]]):placeDots(rng,n,minD).map(p=>[sameX(p[0]),p[1]]);
   // 數字隨機排位置
@@ -605,7 +607,7 @@ function syncVisibility(){
 }
 function fillSelects(){
   $('turns').innerHTML='<option value="auto">跟著難度</option>'+[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'">'+n+' 次</option>').join('');
-  $('dotN').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>'<option value="'+n+'">'+n+' 個</option>').join('');
+  $('dotN').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(n=>'<option value="'+n+'">'+n+' 個</option>').join('');
   fillPairs();
 }
 function fillPairs(){
