@@ -38,7 +38,7 @@ button{cursor:pointer}
 /* ---------- 雙手舞台 ---------- */
 .stage-wrap{flex:1;display:grid;place-items:center;padding:0 clamp(4px,2vw,24px)}
 .stage{position:relative;width:min(100%,1100px,calc((100dvh - 300px) * 1100 / 700));margin-top:clamp(26px,4.5vw,56px);min-width:min(100%,340px);aspect-ratio:1100/700;container-type:inline-size}
-.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1.4cqw 1.6cqw rgba(74,48,32,.20))}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 84%,transparent 99.5%);mask-image:linear-gradient(#000 84%,transparent 99.5%);filter:drop-shadow(0 1.4cqw 1.6cqw rgba(74,48,32,.20))}
 .skin{fill:url(#skinG)}
 .palm{stroke:#7A4A33;stroke-opacity:.3;stroke-width:1.4}
 .edge{fill:none;stroke-width:1.4;pointer-events:none}
@@ -87,7 +87,6 @@ button{cursor:pointer}
 .fl span{color:var(--muted);font-size:13.5px;margin-left:auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .fl .sw{margin-left:3px;vertical-align:-.05em}
 @media (max-width:700px){.flist{display:grid}.lab span{display:none}.lab{font-size:12px}.motto span,.motto i{display:none}.motto{top:-2%}.motto b{font-size:15px}
-  .stage svg{overflow:hidden;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%)}
   .go{bottom:0}}
 
 /* ---------- 頁尾 ---------- */
@@ -97,7 +96,7 @@ button{cursor:pointer}
 .issue span{font-size:14px;color:var(--muted);line-height:1.5}
 .foot{position:relative;z-index:1}
 #stLine{display:block;white-space:nowrap}
-.foot .r{display:flex;gap:16px;align-items:center;font-size:13.5px;color:var(--muted)}
+.foot .r{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 16px;align-items:center;font-size:13.5px;color:var(--muted)}
 .link{background:none;border:none;border-bottom:1px solid currentColor;padding:0 0 1px;font-size:14px;color:var(--ink)}
 
 /* ---------- 視窗 ---------- */
@@ -208,7 +207,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 
 <footer class="foot">
   <div class="issue"><b id="stN">4</b><span>張 A4 橫式<span id="stLine"></span></span></div>
-  <div class="r"><button class="link" id="btnTips">帶領小提醒</button><span>可自由列印使用</span></div>
+  <div class="r"><button class="link" id="btnReset">回到原始設定</button><button class="link" id="btnTips">帶領小提醒</button><span>可自由列印使用</span></div>
 </footer>
 
 <!-- 單指設定視窗 -->
@@ -417,7 +416,7 @@ const GRID={x0:20,x1:134,y0:70,y1:190}; // 左半格區（mm）
 const COLS=5,ROWS=6;
 const cellX=c=>GRID.x0+(c+.5)*(GRID.x1-GRID.x0)/COLS;
 const cellY=r=>GRID.y0+(r+.5)*(GRID.y1-GRID.y0)/ROWS;
-const mirX=x=>W-x, sameX=x=>x+143, flipY=y=>(GRID.y0+GRID.y1)-y;
+const mirX=x=>W-x, sameX=x=>x+143, flipY=y=>(GRID.y0+GRID.y1-5)-y;
 
 /* 格子上的不重複路線：turns 次轉彎 */
 function gridPath(rng,turns,seglen){
@@ -616,40 +615,61 @@ function genPaths(E,rng,level,timing,info,kid,idx){
   info.closed=closed;
 }
 
-function placeDots(rng,n,minD){
-  for(let tries=0;tries<60;tries++){
+function placeDots(rng,n,minD,r){
+  const floor=2*r+2.5;
+  for(let tries=0;tries<300;tries++){
     const pts=[];let fail=0;
     while(pts.length<n&&fail<4000){
       const x=GRID.x0+6+rng()*(GRID.x1-GRID.x0-12),y=GRID.y0+4+rng()*(GRID.y1-GRID.y0-8);
       if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>=minD))pts.push([x,y]);else fail++;
     }
     if(pts.length===n)return pts;
-    minD*=.93;
+    minD=Math.max(floor,minD*.96);
   }
   return Array.from({length:n},(_,i)=>[cellX(i%COLS),cellY(Math.floor(i/COLS))]);
 }
+/* 找一個放得下「起點」標籤、不會壓到別的點的位置（先試下方，再試上方） */
+const CHIP_W=16,CHIP_H=5.2;
+function chipSpot(P,r,skip){
+  let best=null;
+  for(const below of[true,false])for(let i=0;i<P.length;i++){
+    if(i===skip)continue;
+    const p=P[i],y0=below?p[1]+r+.8:p[1]-r-.8-CHIP_H;
+    if(y0+CHIP_H>HALF_L.y+HALF_L.h-1.5||y0<HALF_L.y+14.5)continue;
+    let clr=Infinity;
+    for(let j=0;j<P.length;j++){if(j===i)continue;const q=P[j];
+      const dx=Math.max(Math.abs(q[0]-p[0])-CHIP_W/2,0),dy=Math.max(y0-q[1],q[1]-(y0+CHIP_H),0);
+      clr=Math.min(clr,Math.hypot(dx,dy)-r)}
+    if(clr>=1.2)return{i,y0,clr};
+    if(!best||clr>best.clr)best={i,y0,clr};
+  }
+  return best;
+}
+function putAt(nums,num,i){const k=nums.indexOf(num);[nums[k],nums[i]]=[nums[i],nums[k]]}
 function genDots(E,rng,level,timing,info,kid){
   const n=+param('dotN',level),pos=param('dotPos',level);
   info.n=n;info.pos=pos;
   const r=kid?7:8;
-  const minD=n<=6?30:n<=8?26:n<=10?23:n<=12?21:19;
-  const Lp=placeDots(rng,n,minD);
-  const Rp=pos==='sym'?Lp.map(p=>[mirX(p[0]),p[1]]):placeDots(rng,n,minD).map(p=>[sameX(p[0]),p[1]]);
-  // 數字隨機排位置
+  const minD=n<=6?30:n<=8?26:n<=10?23:n<=12?21:19.5;
+  const sym=pos==='sym';
+  const Lp=placeDots(rng,n,minD,r);
+  const Rp=sym?Lp.map(p=>[mirX(p[0]),p[1]]):placeDots(rng,n,minD,r).map(p=>[sameX(p[0]),p[1]]);
+  // 數字隨機排位置；起點的數字換到放得下標籤的位置
+  const startR=timing==='cross'?n:1;
   const Lnum=shuffle(rng,Array.from({length:n},(_,i)=>i+1));
-  const Rnum=pos==='sym'?Lnum.slice():shuffle(rng,Array.from({length:n},(_,i)=>i+1));
+  const sL=chipSpot(Lp,r,-1);putAt(Lnum,1,sL.i);
+  let Rnum,sR;
+  if(sym){
+    if(startR===1)sR=sL;else{sR=chipSpot(Lp,r,sL.i);putAt(Lnum,n,sR.i)}
+    Rnum=Lnum.slice();
+  }else{
+    Rnum=shuffle(rng,Array.from({length:n},(_,i)=>i+1));
+    sR=chipSpot(Rp,r,-1);putAt(Rnum,startR,sR.i);
+  }
   const dot=(p,num,col)=>E.push({t:'num',cx:p[0],cy:p[1],r,fill:tint(col,.78),stroke:col,sw:1.1,text:String(num),size:kid?7:8,color:shade(col,.35),bold:true});
   Lp.forEach((p,i)=>dot(p,Lnum[i],S.colL));Rp.forEach((p,i)=>dot(p,Rnum[i],S.colR));
-  // 交錯：右手起點提示
-  if(timing==='cross'){
-    const iL=Lnum.indexOf(1),iR=Rnum.indexOf(n);
-    E.push({t:'chip',x:Lp[iL][0]-8,y:Lp[iL][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colL,color:'#FFFFFF',bold:true});
-    E.push({t:'chip',x:Rp[iR][0]-8,y:Rp[iR][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colR,color:'#FFFFFF',bold:true});
-  }else{
-    const iL=Lnum.indexOf(1),iR=Rnum.indexOf(1);
-    E.push({t:'chip',x:Lp[iL][0]-8,y:Lp[iL][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colL,color:'#FFFFFF',bold:true});
-    E.push({t:'chip',x:Rp[iR][0]-8,y:Rp[iR][1]+r+.8,w:16,h:5.2,text:'起點',size:3.2,fill:S.colR,color:'#FFFFFF',bold:true});
-  }
+  E.push({t:'chip',x:Lp[sL.i][0]-CHIP_W/2,y:sL.y0,w:CHIP_W,h:CHIP_H,text:'起點',size:3.2,fill:S.colL,color:'#FFFFFF',bold:true});
+  E.push({t:'chip',x:Rp[sR.i][0]-CHIP_W/2,y:sR.y0,w:CHIP_W,h:CHIP_H,text:'起點',size:3.2,fill:S.colR,color:'#FFFFFF',bold:true});
 }
 
 function autoInstr(info,kid){
@@ -927,6 +947,18 @@ function bindUpload(inp,img,clr,key){
 }
 bindUpload('upStart','imgStart','clrStart','imgStart');
 bindUpload('upEnd','imgEnd','clrEnd','imgEnd');
+/* 回到原始設定 */
+const S0={...S};
+$('btnReset').addEventListener('click',()=>{
+  if(!confirm('把十項設定都改回原始值？'))return;
+  Object.assign(S,S0);
+  [['games','data-g',S.game],['levels','data-l',String(S.level)],['styleSeg','data-s',S.style]].forEach(([id,at,v])=>$(id).querySelectorAll('['+at+']').forEach(b=>b.classList.toggle('on',b.getAttribute(at)===v)));
+  fillPairs();
+  ['turns','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog','count','title','colL','colR','footer'].forEach(id=>{$(id).value=S[id]});
+  $('instr').value='';['instrAuto','showName','showArrow','showHand'].forEach(id=>{$(id).checked=S[id]});
+  ['imgStart','clrStart','imgEnd','clrEnd'].forEach(id=>{$(id).hidden=true});
+  pvIdx=0;syncVisibility();render();toast('已回到原始設定');
+});
 $('regen').addEventListener('click',()=>{seeds=seeds.map(newSeed);render();toast('已重新產生 '+S.count+' 張')});
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
