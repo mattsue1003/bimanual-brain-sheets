@@ -171,9 +171,11 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 /* 全部預覽 */
 .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:18px 22px;overflow:auto;background:var(--soft);flex:1}
 .sheet .meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13.5px;color:var(--muted)}
-.tips ul{margin:0;padding:18px 22px 22px 42px}
-.tips li{margin:6px 0}
-#dlgTips{width:min(560px,94vw);height:auto}
+.tips ul{margin:0;padding:20px 24px 26px 46px;font-size:clamp(23px,4.8vw,29px);line-height:1.7;overflow:auto}
+.tips li{margin:.7em 0}
+.tips .dh h2{font-size:clamp(28px,6vw,36px)}
+.tips .dh small{font-size:15px}
+#dlgTips{width:min(760px,94vw);height:fit-content;max-height:92dvh;border-radius:6px}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:4px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
 .toast.on{opacity:1}
