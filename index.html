@@ -193,7 +193,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <body>
 <header class="mast">
   <h1><span class="big">雙手</span><span class="sub"><b>大腦紙本生成器</b><i>Bimanual Brain Sheets</i></span></h1>
-  <p>A4 橫式紙本，六種雙手協調玩法：描線、走路線、點點、比手勢、打節奏、找圖案。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
+  <p>A4 橫式紙本，九種雙手協調與大腦運動玩法：描線、走路線、點點、比手勢、打節奏、找圖案、顏色字、算數指、箭頭指一指。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
 </header>
 
 <div class="stage-wrap">
@@ -226,6 +226,9 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
           <button class="game" data-g="gesture"><b>雙手手勢操</b><small>照順序比石頭、剪刀、布，左右手可以不一樣</small></button>
           <button class="game" data-g="rhythm"><b>雙手節奏拍拍</b><small>看圓點打拍子，上排左手、下排右手</small></button>
           <button class="game" data-g="find"><b>雙手找一找</b><small>照順序找圖案，兩手各在自己那邊指出來</small></button>
+          <button class="game" data-g="stroop"><b>雙手顏色字</b><small>看字的顏色決定哪隻手拍，字寫什麼不要管</small></button>
+          <button class="game" data-g="math"><b>雙手算數指</b><small>兩手用手指比數字，有問號的手要自己算</small></button>
+          <button class="game" data-g="arrow"><b>雙手箭頭指一指</b><small>兩手各指不同方向，空心箭頭要指相反</small></button>
         </div>
       </section>
 
@@ -259,7 +262,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
         <div class="row" data-for="dots"><label>每手點數</label><select id="dotN"></select></div>
         <div class="row" data-for="dots"><label>點的位置</label>
           <select id="dotPos"><option value="auto">跟著難度</option><option value="sym">左右對稱</option><option value="asym">左右不同</option></select></div>
-        <div class="row" data-for="gesture rhythm find"><label>步數／拍數／要找幾次</label><select id="steps"></select></div>
+        <div class="row" data-for="gesture rhythm find stroop math arrow"><label>步數／拍數／格數</label><select id="steps"></select></div>
         <div class="row" data-for="mirror diff dots"><label>兩手時序</label>
           <select id="timing"><option value="auto">跟著難度</option><option value="sync">同時</option><option value="alt">輪流</option><option value="cross">交錯（反方向）</option></select></div>
         <div class="row" data-for="mirror diff"><label>線條樣式</label>
@@ -281,7 +284,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
       </section>
 
       <section class="pane" data-pane="icons">
-        <p class="lead" data-for="dots gesture rhythm find">這個玩法沒有起點、終點圖案，這一項可以跳過。</p>
+        <p class="lead" data-for="dots gesture rhythm find stroop math arrow">這個玩法沒有起點、終點圖案，這一項可以跳過。</p>
         <div class="row" data-for="mirror diff"><label for="iconPair">起點／終點</label><select id="iconPair"></select></div>
         <div class="row" data-for="mirror diff"><label>換成自己的圖</label>
           <div class="upl">
@@ -401,7 +404,22 @@ const PRESET={
         2:{steps:5,n:6,sym:false,two:false,timing:'sync'},
         3:{steps:6,n:8,sym:false,two:false,timing:'sync'},
         4:{steps:7,n:10,sym:false,two:true,timing:'sync'},
-        5:{steps:8,n:12,sym:false,two:true,timing:'sync'}}
+        5:{steps:8,n:12,sym:false,two:true,timing:'sync'}},
+  stroop:{1:{steps:8,nc:2,mis:false,star:false,timing:'sync'},
+          2:{steps:12,nc:3,mis:false,star:false,timing:'sync'},
+          3:{steps:12,nc:3,mis:true,star:false,timing:'sync'},
+          4:{steps:16,nc:4,mis:true,star:false,timing:'sync'},
+          5:{steps:20,nc:4,mis:true,star:true,timing:'sync'}},
+  math:{1:{steps:6,kinds:['same'],timing:'sync'},
+        2:{steps:6,kinds:['show'],timing:'sync'},
+        3:{steps:8,kinds:['sumR'],timing:'sync'},
+        4:{steps:10,kinds:['sumR','sumL'],timing:'sync'},
+        5:{steps:12,kinds:['sumR','sumL','diff'],timing:'sync'}},
+  arrow:{1:{steps:4,same:true,hollow:0,timing:'sync'},
+         2:{steps:6,same:false,hollow:0,timing:'sync'},
+         3:{steps:8,same:false,hollow:0,timing:'sync'},
+         4:{steps:8,same:false,hollow:.3,timing:'sync'},
+         5:{steps:12,same:false,hollow:.45,timing:'sync'}}
 };
 const LEVEL_HINT={
   mirror:['','左右對稱、轉 2 次彎、路很寬，兩手一起走','兩邊方向一樣（不是鏡子）、轉 4 次彎','右邊上下顛倒、轉 6 次彎、路變窄','上下顛倒、轉 9 次彎、路更窄','上下顛倒、轉 12 次彎、窄路，右手還要反方向走'],
@@ -409,9 +427,13 @@ const LEVEL_HINT={
   dots:['','每手 5 個點、位置對稱、同時點','每手 8 個點、左右位置不同','每手 11 個點、左右位置不同','每手 14 個點、左手往上數右手往下數','每手 16 個點、左手往上數右手往下數'],
   gesture:['','4 步、只有石頭和布，兩手比一樣的','6 步、石頭剪刀布，兩手比一樣的','6 步、石頭剪刀布，左右手比不一樣的','8 步、4 種手勢，左右手不一樣','12 步、5 種手勢，左右手不一樣'],
   rhythm:['','2 行、每行 4 拍，兩手一起拍','3 行、每行 4 拍，左右手輪流拍','3 行、每行 6 拍，一起拍、單手拍、休息混著來','4 行、每行 8 拍，混合節奏','4 行、每行 8 拍，混合節奏再加「快拍兩下」'],
+  stroop:['','8 格、紅藍兩色，字和顏色一樣','12 格、紅藍綠三色，字和顏色一樣','12 格、三色，字和顏色不一樣（看顏色不看字）','16 格、四色，字和顏色不一樣','20 格、四色，字和顏色不一樣，★ 格還要反過來看字'],
+  math:['','6 格，兩手比一樣的數字','6 格，左右手比不一樣的數字','8 格，右手要算：左手＋右手＝答案','10 格，左手或右手要算','12 格，加法、減法混著來'],
+  arrow:['','4 步，兩手指一樣的方向','6 步，左右手指不一樣的方向','8 步，左右手指不一樣的方向','8 步，方向不一樣，空心箭頭要指相反方向','12 步，方向不一樣，空心箭頭更多'],
   find:['','每邊 4 樣、找 4 次，左右位置對稱','每邊 6 樣、找 5 次，左右位置不同','每邊 8 樣、找 6 次，左右位置不同','每邊 10 樣、找 7 次，左右手要找的順序不一樣','每邊 12 樣、找 8 次，左右手要找的順序不一樣']
 };
 const GESTURES=[['✊','石頭'],['✋','布'],['✌️','剪刀'],['👍','比讚'],['☝️','比一']];
+const STROOP=[['紅','#D7263D','左手拍'],['藍','#1B6FD1','右手拍'],['綠','#1E9E55','兩手一起拍'],['黃','#D99A00','拍拍手']];
 const PICS=['🍎','🍌','🍇','🍊','🍉','🍓','🍍','🥝','🍑','🍒','🥕','🌽','🍆','🍅','🥦','🍄'];
 
 const S={
@@ -529,7 +551,7 @@ function genSheet(seed,level,idx){
   // 外框
   E.push({t:'rect',x:5,y:5,w:W-10,h:H-10,r:kid?8:3,stroke:kid?'#F4A93C':'#9FB3B7',sw:kid?1.2:.8,dash:kid?'3 2':null,fill:'none'});
   // 標題
-  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序',gesture:kid?'雙手猜拳操':'雙手手勢操',rhythm:kid?'雙手拍拍樂':'雙手節奏拍拍',find:kid?'雙手找一找':'雙手找一找'}[S.game];
+  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序',gesture:kid?'雙手猜拳操':'雙手手勢操',rhythm:kid?'雙手拍拍樂':'雙手節奏拍拍',find:kid?'雙手找一找':'雙手找一找',stroop:kid?'顏色變變變':'雙手顏色字',math:kid?'手指算一算':'雙手算數指',arrow:kid?'箭頭指一指':'雙手箭頭指一指'}[S.game];
   const title=(S.title||autoTitle);
   const tSize=kid?8.5:9.5;
   E.push({t:'text',x:14,y:9.5,w:150,h:13,text:title,size:tSize,bold:true,color:ink});
@@ -542,7 +564,7 @@ function genSheet(seed,level,idx){
   const info={}; // 給說明文字用
   // 半邊底與標籤
   const halfFill=(c)=>tint(c,.93);
-  const halves=S.game!=='rhythm';
+  const halves=!['rhythm','stroop','math'].includes(S.game);
   if(halves){
   E.push({t:'rect',x:HALF_L.x,y:HALF_L.y,w:HALF_L.w,h:HALF_L.h,r:kid?7:3,fill:halfFill(cL),stroke:'none'});
   E.push({t:'rect',x:HALF_R.x,y:HALF_R.y,w:HALF_R.w,h:HALF_R.h,r:kid?7:3,fill:halfFill(cR),stroke:'none'});
@@ -560,6 +582,9 @@ function genSheet(seed,level,idx){
   else if(S.game==='gesture'){genGesture(E,rng,level,info,kid)}
   else if(S.game==='rhythm'){genRhythm(E,rng,level,info,kid)}
   else if(S.game==='find'){genFind(E,rng,level,info,kid)}
+  else if(S.game==='stroop'){genStroop(E,rng,level,info,kid)}
+  else if(S.game==='math'){genMath(E,rng,level,info,kid)}
+  else if(S.game==='arrow'){genArrow(E,rng,level,info,kid)}
   else{genPaths(E,rng,level,timing,info,kid,idx)}
 
   // 說明文字
@@ -803,8 +828,78 @@ function genFind(E,rng,level,info,kid){
   Lp.forEach((q,i)=>put(q,pics[i],S.colL));Rp.forEach((q,i)=>put(q,Rpic[i],S.colR));
 }
 
+/* 顏色字：看字的顏色決定哪隻手動（Stroop） */
+function genStroop(E,rng,level,info,kid){
+  const P=PRESET.stroop[level],n=+param('steps',level),C=STROOP.slice(0,P.nc);
+  info.mis=P.mis;info.star=P.star;
+  const X0=10,X1=287,gap=3;
+  const items=C.map(c=>[c[0]+'色 → '+c[2],c[1]]);if(P.star)items.push(['★ 這格改看字','#12343B']);
+  const cwid=Math.min(60,(X1-X0-gap*(items.length-1))/items.length),x0=(W-(cwid*items.length+gap*(items.length-1)))/2;
+  items.forEach((it,i)=>E.push({t:'chip',x:x0+i*(cwid+gap),y:46,w:cwid,h:9,text:it[0],size:4.3,fill:it[1],color:'#FFFFFF',bold:true}));
+  const Y0=59,Y1=196,cols=n<=16?4:5,rows=Math.ceil(n/cols),cw=(X1-X0-gap*(cols-1))/cols,ch=(Y1-Y0-gap*(rows-1))/rows;
+  const sz=Math.min(ch*.56,cw*.42,30);let prev=-1;
+  for(let i=0;i<n;i++){
+    let w;do{w=ri(rng,0,C.length-1)}while(w===prev&&C.length>1);prev=w;
+    let ink=w;if(P.mis){do{ink=ri(rng,0,C.length-1)}while(ink===w)}
+    const star=P.star&&i>0&&rng()<.25;
+    const x=X0+(i%cols)*(cw+gap),y=Y0+Math.floor(i/cols)*(ch+gap);
+    E.push({t:'rect',x,y,w:cw,h:ch,r:kid?5:3,fill:'#FFFFFF',stroke:star?'#12343B':'#D5DCDD',sw:star?1:.6});
+    E.push({t:'num',cx:x+5.4,cy:y+5.4,r:3.5,fill:'#EEF1F2',stroke:'#C9D4D6',sw:.4,text:String(i+1),size:3.8,color:'#51666B',bold:true});
+    if(star)E.push({t:'text',x:x+cw-11,y:y+1.5,w:9,h:7,text:'★',size:6,color:'#12343B',align:'right'});
+    E.push({t:'text',x,y:y+(ch-sz*1.22)/2,w:cw,h:sz*1.3,text:C[w][0],size:+sz.toFixed(1),color:C[ink][1],align:'center',bold:true});
+  }
+}
+/* 算數指：兩手用手指比數字，有問號的手要自己算 */
+function genMath(E,rng,level,info,kid){
+  const P=PRESET.math[level],n=+param('steps',level);
+  info.kinds=P.kinds;
+  const X0=10,X1=287,Y0=46,Y1=196,gap=3,cols=n<=10?2:3,rows=Math.ceil(n/cols),cw=(X1-X0-gap*(cols-1))/cols,ch=(Y1-Y0-gap*(rows-1))/rows;
+  const r=Math.min(ch*.3,cw*.085,12),fs=r*1.25,ink='#12343B';let prev='';
+  for(let i=0;i<n;i++){
+    const kind=pick(rng,P.kinds);let a,b,t,key;
+    do{a=ri(rng,1,5);b=kind==='same'?a:ri(rng,1,5);if(kind==='show'&&b===a)b=a%5+1;t=a+b;key=kind+a+b}while(key===prev);prev=key;
+    const x=X0+(i%cols)*(cw+gap),y=Y0+Math.floor(i/cols)*(ch+gap),cy=y+ch/2-(ch>26?2:0);
+    E.push({t:'rect',x,y,w:cw,h:ch,r:kid?5:3,fill:'#FAF9F6',stroke:'#D5DCDD',sw:.6});
+    E.push({t:'num',cx:x+5.4,cy:y+5.4,r:3.5,fill:'#EEF1F2',stroke:'#C9D4D6',sw:.4,text:String(i+1),size:3.8,color:'#51666B',bold:true});
+    const L=v=>['L',v],R=v=>['R',v],O=v=>['o',v],T=v=>['t',v];
+    const toks=kind==='sumR'?[L(a),O('+'),R('?'),O('='),T(t)]:kind==='sumL'?[L('?'),O('+'),R(b),O('='),T(t)]:kind==='diff'?[T(t),O('−'),L(a),O('='),R('?')]:[L(a),R(b)];
+    const wOf=k=>k==='o'?r*1.1:k==='t'?r*1.9:2*r,sp=kind==='same'||kind==='show'?r*1.6:r*.45;
+    let tw=toks.reduce((m,k)=>m+wOf(k[0]),0)+sp*(toks.length-1),cx=x+(cw-tw)/2;
+    for(const[k,v]of toks){
+      const w=wOf(k);
+      if(k==='L'||k==='R'){const col=k==='L'?S.colL:S.colR,q=v==='?';
+        E.push({t:'num',cx:cx+r,cy,r,fill:q?'#FFFFFF':tint(col,.8),stroke:col,sw:q?1.3:1,text:String(v),size:+fs.toFixed(1),color:shade(col,.35),bold:true});
+        if(ch>26)E.push({t:'text',x:cx+r-9,y:cy+r+.8,w:18,h:4.6,text:k==='L'?'左手':'右手',size:3.4,color:shade(col,.2),align:'center',bold:true});
+      }else E.push({t:'text',x:cx-2,y:cy-fs*.62,w:w+4,h:fs*1.3,text:String(v),size:+(k==='t'?fs*1.15:fs).toFixed(1),color:ink,align:'center',bold:k==='t'});
+      cx+=w+sp;
+    }
+  }
+}
+/* 箭頭指一指：兩手食指指向箭頭方向，空心箭頭要指相反方向 */
+function genArrow(E,rng,level,info,kid){
+  const P=PRESET.arrow[level],n=+param('steps',level);
+  info.same=P.same;info.hollow=P.hollow>0;
+  const cols=n<=8?2:3,rows=Math.ceil(n/cols),X0=18,X1=136,Y0=62,Y1=193,gap=3;
+  const cw=(X1-X0-gap*(cols-1))/cols,ch=(Y1-Y0-gap*(rows-1))/rows,sz=Math.min(cw,ch)*.3;
+  const U=[[-1,-.3],[.1,-.3],[.1,-.68],[1,0],[.1,.68],[.1,.3],[-1,.3]];
+  const L=[],R=[];
+  for(let i=0;i<n;i++){let a;do{a=ri(rng,0,3)}while(i&&a===L[i-1]);L.push(a);
+    if(P.same)R.push(a);else{let b;do{b=ri(rng,0,3)}while(b===a);R.push(b)}}
+  const cell=(i,d,col,dx)=>{
+    const x=X0+dx+(i%cols)*(cw+gap),y=Y0+Math.floor(i/cols)*(ch+gap),cx=x+cw/2,cy=y+ch/2+1.5,ang=d*Math.PI/2,hol=rng()<P.hollow;
+    E.push({t:'rect',x,y,w:cw,h:ch,r:kid?5:3,fill:'#FFFFFF',stroke:tint(col,.55),sw:.6});
+    E.push({t:'num',cx:x+6.2,cy:y+6.2,r:4.2,fill:col,stroke:col,sw:.4,text:String(i+1),size:4.6,color:'#FFFFFF',bold:true});
+    const pts=U.map(([u,v])=>[cx+sz*(u*Math.cos(ang)-v*Math.sin(ang)),cy+sz*(u*Math.sin(ang)+v*Math.cos(ang))]);
+    E.push(hol?{t:'poly',pts,fill:'#FFFFFF',stroke:col,sw:1.3}:{t:'poly',pts,fill:col});
+  };
+  for(let i=0;i<n;i++){cell(i,L[i],S.colL,0);cell(i,R[i],S.colR,143)}
+}
+
 function autoInstr(info,kid){
   const T=info.timing;
+  if(S.game==='stroop')return'看「字的顏色」來動手'+(info.mis?'，字寫什麼不要管':'（這一級字和顏色一樣）')+'：照上面的對照，從第 1 格做到最後一格，邊做邊把顏色唸出來。'+(info.star?'有 ★ 的格子反過來，改看字。':'')+'請用彩色列印。';
+  if(S.game==='math')return info.kinds[0]==='same'||info.kinds[0]==='show'?'照格子裡的數字，兩手同時用手指比出來：左手比左邊圈圈的數字、右手比右邊的。'+(info.kinds[0]==='show'?'注意，兩手的數字不一樣！':''):'兩手用手指比數字。圈圈裡是問號的那隻手要自己算，讓算式成立，算好了兩手同時比出來。';
+  if(S.game==='arrow')return'照 1、2、3…的順序，兩手同時伸出食指，指向格子裡箭頭的方向：左手看左邊、右手看右邊。'+(info.same?'這一張兩手方向一樣。':'注意，兩手方向不一樣！')+(info.hollow?'空心的箭頭要指相反的方向。':'');
   if(S.game==='gesture')return'照 1、2、3…的順序，兩手同時比出格子裡的手勢：左手看左邊、右手看右邊。'+(info.same?'這一張兩手比的都一樣。':'注意，左右手比的不一樣！')+'做順了就跟著拍子越比越快。';
   if(S.game==='rhythm')return'從左到右，一格一拍。上排是左手、下排是右手：實心圓就拍一下桌子（或大腿），小空心圓休息；上下都是實心就兩手一起拍。'+(info.mode==='mix2'?'圓圈裡寫 2 就快拍兩下。':'');
   if(S.game==='find')return info.two?'上排是左手要找的順序、下排是右手的。兩手同時各找各的，都指到了，再一起找下一樣。':'照上面的順序一樣一樣找：左手在左邊找、右手在右邊找，兩手同時指到同一樣東西，再找下一樣。';
@@ -861,7 +956,7 @@ function toSVG(E,forPrint){
   for(const e of E){
     if(e.t==='rect'){o.push('<rect x="'+e.x+'" y="'+e.y+'" width="'+e.w+'" height="'+e.h+'" rx="'+(e.r||0)+'" fill="'+(e.fill||'none')+'" stroke="'+(e.stroke||'none')+'" stroke-width="'+(e.sw||0)+'"'+(e.dash?' stroke-dasharray="'+e.dash+'"':'')+'/>')}
     else if(e.t==='line'){o.push('<polyline points="'+e.pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+'" fill="none" stroke="'+e.color+'" stroke-width="'+e.w+'" stroke-linecap="round" stroke-linejoin="round"'+(e.dash?' stroke-dasharray="'+e.dash+'"':'')+'/>')}
-    else if(e.t==='poly'){o.push('<polygon points="'+e.pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+'" fill="'+e.fill+'"/>')}
+    else if(e.t==='poly'){o.push('<polygon points="'+e.pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ')+'" fill="'+e.fill+'"'+(e.stroke?' stroke="'+e.stroke+'" stroke-width="'+e.sw+'" stroke-linejoin="round"':'')+'/>')}
     else if(e.t==='circle'){o.push('<circle cx="'+e.cx+'" cy="'+e.cy+'" r="'+e.r+'" fill="'+e.fill+'" stroke="'+e.stroke+'" stroke-width="'+e.sw+'"/>')}
     else if(e.t==='num'){o.push('<circle cx="'+e.cx.toFixed(2)+'" cy="'+e.cy.toFixed(2)+'" r="'+e.r+'" fill="'+e.fill+'" stroke="'+e.stroke+'" stroke-width="'+e.sw+'"/><text x="'+e.cx.toFixed(2)+'" y="'+e.cy.toFixed(2)+'" font-size="'+e.size+'" text-anchor="middle" dominant-baseline="central" fill="'+e.color+'"'+(e.bold?' font-weight="700"':'')+'>'+esc(e.text)+'</text>')}
     else if(e.t==='icon'){o.push('<text x="'+(e.x+e.s/2).toFixed(2)+'" y="'+(e.y+e.s/2).toFixed(2)+'" font-size="'+(e.s*.78).toFixed(2)+'" text-anchor="middle" dominant-baseline="central">'+esc(e.emoji)+'</text>')}
@@ -962,9 +1057,9 @@ function buildHands(){
 }
 
 /* 每根手指目前的值 */
-const GAME_NAME={mirror:'鏡像描線',diff:'各走各的路',dots:'點點順序',gesture:'手勢操',rhythm:'節奏拍拍',find:'找一找'};
+const GAME_NAME={mirror:'鏡像描線',diff:'各走各的路',dots:'點點順序',gesture:'手勢操',rhythm:'節奏拍拍',find:'找一找',stroop:'顏色字',math:'算數指',arrow:'箭頭指一指'};
 const ADV_KEYS=['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing'];
-const ADV_FOR={turns:'mirror diff',steps:'gesture rhythm find',seglen:'mirror diff',mirrorType:'mirror',diffKind:'diff',dotN:'dots',dotPos:'dots',timing:'mirror diff dots'};
+const ADV_FOR={turns:'mirror diff',steps:'gesture rhythm find stroop math arrow',seglen:'mirror diff',mirrorType:'mirror',diffKind:'diff',dotN:'dots',dotPos:'dots',timing:'mirror diff dots'};
 function fingerVal(k){
   if(k==='game')return GAME_NAME[S.game];
   if(k==='level')return'第 '+S.level+' 級'+LEVEL_NAME[S.level];
@@ -1012,7 +1107,7 @@ function syncVisibility(){
 }
 function fillSelects(){
   $('turns').innerHTML='<option value="auto">跟著難度</option>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n=>'<option value="'+n+'">'+n+' 次</option>').join('');
-  $('steps').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+  $('steps').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12,14,16,18,20].map(n=>'<option value="'+n+'">'+n+'</option>').join('');
   $('dotN').innerHTML='<option value="auto">跟著難度</option>'+[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(n=>'<option value="'+n+'">'+n+' 個</option>').join('');
   fillPairs();
 }
@@ -1098,7 +1193,7 @@ $('btnReset').addEventListener('click',()=>{
 $('regen').addEventListener('click',()=>{seeds=seeds.map(newSeed);render();toast('已重新產生 '+S.count+' 張')});
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
-const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序',gesture:'雙手手勢操',rhythm:'雙手節奏拍拍',find:'雙手找一找'}[S.game])+'_第'+S.level+'級';
+const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序',gesture:'雙手手勢操',rhythm:'雙手節奏拍拍',find:'雙手找一找',stroop:'雙手顏色字',math:'雙手算數指',arrow:'雙手箭頭指一指'}[S.game])+'_第'+S.level+'級';
 
 /* 列印 */
 $('btnPrint').addEventListener('click',()=>{
@@ -1145,7 +1240,7 @@ function buildSlide(pptx,E){
       if(e.r){o.rectRadius=Math.min(.5,e.r/Math.min(e.w,e.h));slide.addShape(pptx.ShapeType.roundRect,o)}else slide.addShape(pptx.ShapeType.rect,o);
     }
     else if(e.t==='line'){addPathShape(pptx,slide,e.pts,{line:e.color,lw:PT(e.w),dash:!!e.dash})}
-    else if(e.t==='poly'){addPathShape(pptx,slide,e.pts,{fill:e.fill,closed:true})}
+    else if(e.t==='poly'){addPathShape(pptx,slide,e.pts,{fill:e.fill,closed:true,line:e.stroke,lw:e.stroke?PT(e.sw):0})}
     else if(e.t==='circle'){slide.addShape(pptx.ShapeType.ellipse,{x:IN(e.cx-e.r),y:IN(e.cy-e.r),w:IN(e.r*2),h:IN(e.r*2),fill:{color:hx(e.fill)},line:{color:hx(e.stroke),width:PT(e.sw)}})}
     else if(e.t==='num'){slide.addText(e.text,{shape:pptx.ShapeType.ellipse,x:IN(e.cx-e.r),y:IN(e.cy-e.r),w:IN(e.r*2),h:IN(e.r*2),fill:{color:hx(e.fill)},line:{color:hx(e.stroke),width:PT(e.sw)},fontFace:PPT_FONT,fontSize:Math.round(PT(e.size)),bold:!!e.bold,color:hx(e.color),align:'center',valign:'middle',margin:0})}
     else if(e.t==='icon'){slide.addText(e.emoji,{x:IN(e.x),y:IN(e.y),w:IN(e.s),h:IN(e.s),fontSize:Math.round(PT(e.s*.62)),align:'center',valign:'middle',margin:0})}
