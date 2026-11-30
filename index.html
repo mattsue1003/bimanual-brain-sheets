@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雙手大腦紙本生成器｜描線・點點・手勢・節奏・找一找</title>
-<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本：鏡像描線、各走各的路、點點順序、手勢操、節奏拍拍、找一找。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
+<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本，九種玩法：鏡像描線、各走各的路、點點順序、手勢操、節奏拍拍、找一找、顏色字、算數指、箭頭指一指。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23B3372B'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23fff' font-family='serif'%3E手%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -37,7 +38,7 @@ button{cursor:pointer}
 
 /* ---------- 雙手舞台 ---------- */
 .stage-wrap{flex:1;display:grid;place-items:center;padding:0 clamp(4px,2vw,24px)}
-.stage{position:relative;width:min(100%,1100px,calc((100dvh - 300px) * 1100 / 700));margin-top:clamp(26px,4.5vw,56px);min-width:min(100%,340px);aspect-ratio:1100/700;container-type:inline-size}
+.stage{position:relative;width:min(100%,1100px,max(760px,calc((100dvh - 315px) * 1100 / 700)));margin-top:clamp(26px,4.5vw,56px);min-width:min(100%,340px);aspect-ratio:1100/700;container-type:inline-size}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 84%,transparent 99.5%);mask-image:linear-gradient(#000 84%,transparent 99.5%);filter:drop-shadow(0 1.4cqw 1.6cqw rgba(74,48,32,.20))}
 .skin{fill:url(#skinG)}
 .palm{stroke:#7A4A33;stroke-opacity:.3;stroke-width:1.4}
@@ -80,16 +81,18 @@ button{cursor:pointer}
 .go small{display:block;font-family:var(--font);font-weight:400;font-size:.52em;letter-spacing:.12em;opacity:.85}
 
 /* 手機：十指清單 */
-.flist{display:none;grid-template-columns:1fr 1fr;gap:8px;padding:6px 16px 4px}
-.fl{display:flex;align-items:baseline;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 10px;text-align:left;min-height:46px}
+.flist{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:6px 16px 4px}
+.fl{min-width:0;display:flex;align-items:baseline;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 10px;text-align:left;min-height:46px}
 .fl em{font-style:normal;font-family:var(--kai);color:var(--seal);font-weight:700;font-size:15px;width:1.2em;text-align:center}
 .fl b{font-family:var(--kai);font-size:17px;white-space:nowrap;flex:none}
 .fl span{color:var(--muted);font-size:13.5px;margin-left:auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .fl .sw{margin-left:3px;vertical-align:-.05em}
-@media (max-width:700px){.flist{display:grid}.lab span{display:none}.lab{font-size:12px}.motto span,.motto i{display:none}.motto{top:-2%}.motto b{font-size:15px}
+@container (max-width:700px){.motto span{display:none}}
+@media (max-width:700px){.flist{display:grid}.lab span{display:none}.lab{font-size:12px;padding:.4em 0}.lab b{font-size:1.2em}.motto span,.motto i{display:none}.motto{top:-2%}.motto b{font-size:15px}
   .go{bottom:0}}
 
 /* ---------- 頁尾 ---------- */
+@media (max-width:360px){.lab{font-size:10.5px}.fl{padding:8px 7px;gap:5px}.fl b{font-size:15.5px}.fl span{font-size:12.5px}}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:8px clamp(18px,4vw,48px) 20px;flex-wrap:wrap}
 .issue{display:flex;align-items:baseline;gap:10px}
 .issue b{font-size:clamp(38px,5vw,56px);font-weight:300;line-height:1;letter-spacing:-.02em}
@@ -101,6 +104,7 @@ button{cursor:pointer}
 
 /* ---------- 視窗 ---------- */
 dialog{border:none;padding:0;border-radius:6px;background:var(--paper);color:var(--ink);width:min(1080px,94vw);max-height:min(92dvh,860px);box-shadow:0 30px 80px rgba(31,27,24,.35);overflow:hidden}
+dialog:focus{outline:none}
 dialog[open]{display:flex;flex-direction:column;animation:pop .22s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}}
 dialog::backdrop{background:rgba(31,27,24,.5);backdrop-filter:blur(3px)}
@@ -133,6 +137,8 @@ dialog::backdrop{background:rgba(31,27,24,.5);backdrop-filter:blur(3px)}
 /* 視窗內的控制項 */
 .pane > p.lead{margin:0 0 12px;font-size:14.5px;color:var(--muted)}
 .games{display:grid;gap:8px}
+.grp{margin:8px 0 0;font-size:13px;letter-spacing:.2em;color:var(--seal)}
+.grp:first-child{margin-top:0}
 .game{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:11px 14px;transition:.15s}
 .game b{display:block;font-family:var(--kai);font-size:19px;letter-spacing:.06em}
 .game small{color:var(--muted);font-size:13.5px;line-height:1.45;display:block}
@@ -155,6 +161,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:6px}
 .stepper button{border:1px solid var(--line);background:var(--card);border-radius:4px;font-size:22px;line-height:1}
 .stepper input{text-align:center;font-size:22px;font-weight:700}
+.chk[style*="display: none"]{display:none}
 .chk{display:flex;gap:10px;align-items:center;font-size:15.5px;padding:9px 0;border-bottom:1px solid var(--line)}
 .chk input{width:20px;height:20px;accent-color:var(--seal)}
 .hint{font-size:13.5px;color:var(--muted);margin:8px 0 12px}
@@ -174,6 +181,8 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 .tips li{margin:.7em 0}
 .tips .dh h2{font-size:clamp(28px,6vw,36px)}
 .tips .dh small{font-size:15px}
+.resetp{margin:0;padding:18px 22px;font-size:17px;line-height:1.7}
+#dlgReset{width:min(480px,94vw);height:fit-content;border-radius:6px}
 #dlgTips{width:min(760px,94vw);height:fit-content;max-height:92dvh;border-radius:6px}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:4px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
@@ -193,7 +202,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <body>
 <header class="mast">
   <h1><span class="big">雙手</span><span class="sub"><b>大腦紙本生成器</b><i>Bimanual Brain Sheets</i></span></h1>
-  <p>A4 橫式紙本，九種雙手協調與大腦運動玩法：描線、走路線、點點、比手勢、打節奏、找圖案、顏色字、算數指、箭頭指一指。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
+  <p>A4 橫式紙本，九種雙手協調與大腦運動玩法。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
 </header>
 
 <div class="stage-wrap">
@@ -211,7 +220,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 </footer>
 
 <!-- 單指設定視窗 -->
-<dialog id="dlg" aria-labelledby="dlgTitle">
+<dialog id="dlg" tabindex="-1" aria-labelledby="dlgTitle">
   <div class="dh">
     <div><small id="dlgWho"></small><h2 id="dlgTitle"></h2></div>
     <button class="xbtn" id="dlgClose" aria-label="關閉">✕</button>
@@ -220,12 +229,15 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     <div class="panes" id="panel">
       <section class="pane" data-pane="game">
         <div class="games" id="games">
+          <p class="grp">紙上走一走</p>
           <button class="game on" data-g="mirror"><b>雙手鏡像描線</b><small>左右兩條路線一樣（或對稱），兩手一起走</small></button>
           <button class="game" data-g="diff"><b>雙手各走各的路</b><small>左手、右手走不一樣的圖形或路線</small></button>
           <button class="game" data-g="dots"><b>雙手點點順序</b><small>照數字順序，兩手同時、輪流或交錯點</small></button>
+          <p class="grp">照著做一做</p>
           <button class="game" data-g="gesture"><b>雙手手勢操</b><small>照順序比石頭、剪刀、布，左右手可以不一樣</small></button>
           <button class="game" data-g="rhythm"><b>雙手節奏拍拍</b><small>看圓點打拍子，上排左手、下排右手</small></button>
           <button class="game" data-g="find"><b>雙手找一找</b><small>照順序找圖案，兩手各在自己那邊指出來</small></button>
+          <p class="grp">動腦想一想</p>
           <button class="game" data-g="stroop"><b>雙手顏色字</b><small>看字的顏色決定哪隻手拍，字寫什麼不要管</small></button>
           <button class="game" data-g="math"><b>雙手算數指</b><small>兩手用手指比數字，有問號的手要自己算</small></button>
           <button class="game" data-g="arrow"><b>雙手箭頭指一指</b><small>兩手各指不同方向，空心箭頭要指相反</small></button>
@@ -278,7 +290,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
       </section>
 
       <section class="pane" data-pane="text">
-        <div class="row"><label for="title">標題</label><input type="text" id="title" placeholder="自動"></div>
+        <div class="row"><label for="title">標題</label><input type="text" id="title" placeholder="自動" maxlength="28"></div>
         <div class="row"><label for="instr">說明文字</label><textarea id="instr" placeholder="自動產生，可直接修改"></textarea></div>
         <label class="chk"><input type="checkbox" id="instrAuto" checked>自動說明（修改後會自動取消）</label>
       </section>
@@ -303,7 +315,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 
       <section class="pane" data-pane="show">
         <label class="chk"><input type="checkbox" id="showName" checked>姓名、日期欄</label>
-        <label class="chk"><input type="checkbox" id="showArrow" checked>路線上的方向箭頭</label>
+        <label class="chk" data-for="mirror diff"><input type="checkbox" id="showArrow" checked>路線上的方向箭頭</label>
         <label class="chk"><input type="checkbox" id="showHand" checked>「左手／右手」標籤</label>
       </section>
 
@@ -331,7 +343,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 </dialog>
 
 <!-- 全部預覽與下載 -->
-<dialog id="dlgOut" aria-labelledby="outTitle">
+<dialog id="dlgOut" tabindex="-1" aria-labelledby="outTitle">
   <div class="dh">
     <div><small id="pvInfo"></small><h2 id="outTitle">預覽與下載</h2></div>
     <button class="xbtn" id="outClose" aria-label="關閉">✕</button>
@@ -346,7 +358,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   </div>
 </dialog>
 
-<dialog id="dlgTips" class="tips" aria-labelledby="tipsTitle">
+<dialog id="dlgTips" tabindex="-1" class="tips" aria-labelledby="tipsTitle">
   <div class="dh"><div><small>給帶領者</small><h2 id="tipsTitle">帶領小提醒</h2></div><button class="xbtn" id="tipsClose" aria-label="關閉">✕</button></div>
   <ul>
     <li>先讓學員用手指在紙上「空走」一次，熟悉路線後再兩手一起做，最後才拿筆。</li>
@@ -356,6 +368,11 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   </ul>
 </dialog>
 
+<dialog id="dlgReset" class="tips" tabindex="-1" aria-labelledby="resetTitle">
+  <div class="dh"><div><small>十項設定</small><h2 id="resetTitle">回到原始設定？</h2></div></div>
+  <p class="resetp">玩法、難度、張數、文字、顏色都會改回一開始的樣子，上傳的圖片也會移除。</p>
+  <div class="df"><span class="sp"></span><button class="btn g" id="resetNo">先不要</button><button class="btn s" id="resetYes">改回原始設定</button></div>
+</dialog>
 <div id="printArea"></div>
 <div class="toast" id="toast"></div>
 
@@ -457,7 +474,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const circled=n=>n<=20?String.fromCharCode(9311+n):String(n);
 
 /* 參數：自訂優先，否則依難度 */
-function param(name,level){const v=S[name];if(v!=='auto'&&v!==undefined&&v!==null)return v;return PRESET[S.game][level][name]}
+function param(name,level){const v=S[name];if(v!=='auto'&&v!==undefined&&v!==null){if(name==='steps'){const r=STEP_RANGE[S.game];if(r)return Math.max(r[0],Math.min(r[1],+v))}return v}return PRESET[S.game][level][name]}
 
 /* ========== 版面 ========== */
 const HALF_L={x:10,y:45,w:134,h:152},HALF_R={x:153,y:45,w:134,h:152};
@@ -553,8 +570,8 @@ function genSheet(seed,level,idx){
   // 標題
   const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序',gesture:kid?'雙手猜拳操':'雙手手勢操',rhythm:kid?'雙手拍拍樂':'雙手節奏拍拍',find:kid?'雙手找一找':'雙手找一找',stroop:kid?'顏色變變變':'雙手顏色字',math:kid?'手指算一算':'雙手算數指',arrow:kid?'箭頭指一指':'雙手箭頭指一指'}[S.game];
   const title=(S.title||autoTitle);
-  const tSize=kid?8.5:9.5;
-  E.push({t:'text',x:14,y:9.5,w:150,h:13,text:title,size:tSize,bold:true,color:ink});
+  let tSize=kid?8.5:9.5;while(tSize>5.5&&textW(title,tSize)>150)tSize-=.25;
+  E.push({t:'text',x:14,y:9.5+((kid?8.5:9.5)-tSize)*.6,w:152,h:13,text:title,size:+tSize.toFixed(2),bold:true,color:ink,maxLines:1});
   if(kid)E.push({t:'icon',x:Math.min(160,16+textW(title,tSize)),y:9,s:11,emoji:'⭐'});
   if(S.showName){
     E.push({t:'text',x:170,y:11,w:115,h:9,text:'姓名：＿＿＿＿＿＿　日期：＿＿＿＿',size:kid?4.6:5.2,color:'#33494e',align:'right'});
@@ -939,7 +956,7 @@ function wrapText(text,w,size,maxLines){
     let line='',lw=0;
     for(const ch of Array.from(par)){
       const cw=/[\x00-\x7F]/.test(ch)?size*.55:size*1.0;
-      if(lw+cw>w&&line){lines.push(line);line='';lw=0}
+      if(lw+cw>w&&line&&!'，。、！？：；）」』'.includes(ch)){lines.push(line);line='';lw=0}
       line+=ch;lw+=cw;
     }
     lines.push(line);
@@ -1037,7 +1054,7 @@ function buildHands(){
       defs.push('<linearGradient id="ed-'+F.k+'" gradientUnits="userSpaceOnUse" x1="'+f1(g.e0[0])+'" y1="'+f1(g.e0[1])+'" x2="'+f1(g.e1[0])+'" y2="'+f1(g.e1[1])+'"><stop offset="0" stop-color="#7A4A33" stop-opacity="0"/><stop offset="1" stop-color="#7A4A33" stop-opacity=".34"/></linearGradient>');
       body.push('<g class="finger" data-k="'+F.k+'" style="--dx:'+f1(g.dx)+'px;--dy:'+f1(g.dy)+'px;--i:'+i+'"><path class="skin" d="'+g.d+'"/><path class="edge" stroke="url(#ed-'+F.k+')" d="'+g.d+'"/><path class="ink" fill="url(#ink-'+F.k+')" d="'+g.d+'"/>'+g.creases+'<path class="nail" d="'+g.nail+'"/><text class="nnum" x="'+f1(g.nc[0])+'" y="'+f1(g.nc[1])+'">'+(i+1)+'</text></g>');
       const b=document.createElement('button');b.className='lab';b.dataset.k=F.k;
-      b.style.left=(g.lab[0]/SW*100).toFixed(2)+'%';b.style.bottom=((1-g.lab[1]/SH)*100).toFixed(2)+'%';
+      b.style.left=((g.lab[0]+(F.f==='thumb'?(side==='L'?-12:12):0))/SW*100).toFixed(2)+'%';b.style.bottom=((1-g.lab[1]/SH)*100).toFixed(2)+'%';
       b.innerHTML='<b>'+F.name+'</b><span></span>';b.setAttribute('aria-label',F.who+'：'+F.name);
       stage.appendChild(b);labEls[F.k]=b;
     });
@@ -1069,8 +1086,8 @@ function fingerVal(k){
   if(k==='text')return(S.title||!S.instrAuto)?'已修改':'自動';
   if(k==='icons'){if(S.game!=='mirror'&&S.game!=='diff')return'不適用';if(S.imgStart||S.imgEnd)return'自己的圖';if(S.iconPair==='auto')return'每張隨機';const p=(S.style==='kid'?KID_PAIRS:ELDER_PAIRS)[+S.iconPair];return p?p[2]+'到'+p[3]:'每張隨機'}
   if(k==='colors')return'<i class="sw" style="background:'+S.colL+'"></i><i class="sw" style="background:'+S.colR+'"></i>';
-  if(k==='show'){const n=['showName','showArrow','showHand'].filter(x=>S[x]).length;return n===3?'全部顯示':'顯示 '+n+' 項'}
-  if(k==='footer'){const t=Array.from(S.footer.trim());return t.length?esc(t.slice(0,9).join(''))+(t.length>9?'…':''):'不顯示'}
+  if(k==='show'){const ks=['showName','showHand'].concat(S.game==='mirror'||S.game==='diff'?['showArrow']:[]),n=ks.filter(x=>S[x]).length;return n===ks.length?'全部顯示':n?'顯示 '+n+' 項':'都不顯示'}
+  if(k==='footer'){const t=Array.from(S.footer.trim());return t.length?esc(t.slice(0,6).join(''))+(t.length>6?'…':''):'不顯示'}
   return'';
 }
 function updateLabels(){
@@ -1102,7 +1119,16 @@ function render(){
   $('levelHint').textContent='第 '+S.level+' 級：'+LEVEL_HINT[S.game][S.level];
   updateLabels();
 }
+const STEP_RANGE={gesture:[3,12],arrow:[3,12],find:[3,12],rhythm:[3,12],math:[3,16],stroop:[4,20]};
+const STEP_UNIT={gesture:' 步',arrow:' 步',find:' 次',rhythm:' 拍',math:' 格',stroop:' 格'};
+function fillSteps(){
+  const r=STEP_RANGE[S.game];if(!r)return;
+  const vs=[3,4,5,6,7,8,9,10,11,12,14,16,18,20].filter(n=>n>=r[0]&&n<=r[1]);
+  if(S.steps!=='auto'&&!vs.includes(+S.steps))S.steps='auto';
+  $('steps').innerHTML='<option value="auto">跟著難度</option>'+vs.map(n=>'<option value="'+n+'">'+n+STEP_UNIT[S.game]+'</option>').join('');$('steps').value=S.steps;
+}
 function syncVisibility(){
+  fillSteps();
   document.querySelectorAll('[data-for]').forEach(el=>{el.style.display=el.dataset.for.split(' ').includes(S.game)?'':'none'});
 }
 function fillSelects(){
@@ -1124,10 +1150,10 @@ function openPane(k){
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==k);
   $('dlgWho').textContent=F.who;$('dlgTitle').textContent=F.title;
   const i=FINGERS.indexOf(F);$('fPrev').disabled=i===0;$('fNext').textContent=i===FINGERS.length-1?'預覽全部 ›':'下一指 ›';
-  if(!$('dlg').open)$('dlg').showModal();
-  $('panel').scrollTop=0;setHot();
+  if(!$('dlg').open){$('dlg').showModal();$('dlg').focus()}
+  $('panel').scrollTop=0;if(k==='game'){const on=document.querySelector('.game.on');if(on)on.scrollIntoView({block:'nearest'})}setHot();
 }
-function openAll(){if($('dlg').open)$('dlg').close();$('dlgOut').showModal()}
+function openAll(){if($('dlg').open)$('dlg').close();$('dlgOut').showModal();$('dlgOut').focus()}
 $('dlg').addEventListener('close',setHot);
 $('fPrev').addEventListener('click',()=>{const i=FINGERS.findIndex(x=>x.k===curPane);if(i>0)openPane(FINGERS[i-1].k)});
 $('fNext').addEventListener('click',()=>{const i=FINGERS.findIndex(x=>x.k===curPane);if(i<FINGERS.length-1)openPane(FINGERS[i+1].k);else openAll()});
@@ -1136,7 +1162,7 @@ $('dlgClose').addEventListener('click',()=>$('dlg').close());
 $('dlgToAll').addEventListener('click',openAll);
 $('btnAll').addEventListener('click',openAll);
 $('outClose').addEventListener('click',()=>$('dlgOut').close());
-$('btnTips').addEventListener('click',()=>$('dlgTips').showModal());
+$('btnTips').addEventListener('click',()=>{$('dlgTips').showModal();$('dlgTips').focus()});
 $('tipsClose').addEventListener('click',()=>$('dlgTips').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 $('pvPrev').addEventListener('click',()=>{pvIdx--;render()});
@@ -1150,10 +1176,10 @@ function bindSeg(containerId,attr,key,after){
     const v=b.getAttribute(attr);S[key]=key==='level'?+v:v;if(after)after();render();
   }));
 }
-bindSeg('games','data-g','game',()=>{syncVisibility();if(S.instrAuto)S.instr=''});
-bindSeg('levels','data-l','level');
+bindSeg('games','data-g','game',()=>{S.steps='auto';syncVisibility();if(!S.instrAuto){S.instrAuto=true;$('instrAuto').checked=true;toast('換了玩法，說明文字已改回自動')}S.instr=''});
+bindSeg('levels','data-l','level',()=>{if(S.prog==='up')pvIdx=S.count-1});
 bindSeg('styleSeg','data-s','style',fillPairs);
-['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;render()}));
+['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing','lineStyle','iconPair','prog'].forEach(id=>$(id).addEventListener('change',e=>{S[id]=e.target.value;if(id==='prog')pvIdx=S.prog==='up'?S.count-1:0;render()}));
 function setCount(v){v=Math.max(1,Math.min(30,+v||1));$('count').value=v;S.count=v;render()}
 $('count').addEventListener('change',e=>setCount(e.target.value));
 $('cMinus').addEventListener('click',()=>setCount(S.count-1));
@@ -1180,8 +1206,10 @@ bindUpload('upStart','imgStart','clrStart','imgStart');
 bindUpload('upEnd','imgEnd','clrEnd','imgEnd');
 /* 回到原始設定 */
 const S0={...S};
-$('btnReset').addEventListener('click',()=>{
-  if(!confirm('把十項設定都改回原始值？'))return;
+$('btnReset').addEventListener('click',()=>{$('dlgReset').showModal();$('resetNo').focus()});
+$('resetNo').addEventListener('click',()=>$('dlgReset').close());
+$('resetYes').addEventListener('click',()=>{
+  $('dlgReset').close();
   Object.assign(S,S0);
   [['games','data-g',S.game],['levels','data-l',String(S.level)],['styleSeg','data-s',S.style]].forEach(([id,at,v])=>$(id).querySelectorAll('['+at+']').forEach(b=>b.classList.toggle('on',b.getAttribute(at)===v)));
   fillPairs();
