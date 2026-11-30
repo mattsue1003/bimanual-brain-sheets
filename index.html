@@ -132,6 +132,8 @@ dialog::backdrop{background:rgba(31,27,24,.5);backdrop-filter:blur(3px)}
   .pv{order:-1;flex:none;position:sticky;top:0;z-index:1;padding:10px 14px;border-bottom:1px solid var(--line);overflow:visible}
   .panes{border-right:none;overflow:visible;padding:16px}
   .dh{padding:12px 16px 10px}.df{padding:10px 16px}
+  #dlg #dlgToAll{display:none}
+  #dlg .df .btn{padding:9px 13px}
 }
 
 /* 視窗內的控制項 */
@@ -144,9 +146,12 @@ dialog::backdrop{background:rgba(31,27,24,.5);backdrop-filter:blur(3px)}
 .game small{color:var(--muted);font-size:13.5px;line-height:1.45;display:block}
 .game:hover{border-color:var(--ink)}
 .game.on{border-color:var(--seal);box-shadow:inset 4px 0 0 var(--seal);background:#FDF6F4}
-.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.lv{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:8px 2px;text-align:center;font-weight:700;font-size:20px;line-height:1.2}
-.lv small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.levels{display:grid;gap:7px}
+.lv{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:9px 12px;line-height:1.35}
+.lv i{font-style:normal;font-weight:700;font-size:26px;text-align:center}
+.lv b{display:block;font-family:var(--kai);font-size:18px;letter-spacing:.06em}
+.lv small{display:block;font-size:13.5px;color:var(--muted)}
+.lv:hover{border-color:var(--ink)}
 .lv.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .lv.on small{color:#d8d2cb}
 .seg{display:grid;gap:8px}
@@ -246,13 +251,13 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 
       <section class="pane" data-pane="level">
         <div class="levels" id="levels">
-          <button class="lv" data-l="1">1<small>入門</small></button>
-          <button class="lv" data-l="2">2<small>簡單</small></button>
-          <button class="lv on" data-l="3">3<small>中等</small></button>
-          <button class="lv" data-l="4">4<small>進階</small></button>
-          <button class="lv" data-l="5">5<small>挑戰</small></button>
+          <button class="lv" data-l="1"><i>1</i><span><b>入門</b><small class="ld"></small></span></button>
+          <button class="lv" data-l="2"><i>2</i><span><b>簡單</b><small class="ld"></small></span></button>
+          <button class="lv on" data-l="3"><i>3</i><span><b>中等</b><small class="ld"></small></span></button>
+          <button class="lv" data-l="4"><i>4</i><span><b>進階</b><small class="ld"></small></span></button>
+          <button class="lv" data-l="5"><i>5</i><span><b>挑戰</b><small class="ld"></small></span></button>
         </div>
-        <p class="hint" id="levelHint"></p>
+        <p class="hint" id="levelHint" hidden></p>
       </section>
 
       <section class="pane" data-pane="count">
@@ -334,8 +339,8 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
     </div>
   </div>
   <div class="df">
-    <button class="btn g" id="fPrev">‹ 上一指</button>
-    <button class="btn g" id="fNext">下一指 ›</button>
+    <button class="btn g" id="fPrev">‹ 上一項</button>
+    <button class="btn g" id="fNext">下一項 ›</button>
     <span class="sp"></span>
     <button class="btn s" id="dlgToAll">預覽全部・下載</button>
     <button class="btn" id="dlgDone">完成</button>
@@ -350,6 +355,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
   </div>
   <div class="sheets" id="sheets"></div>
   <div class="df">
+    <button class="btn g" id="outBack">‹ 回去調整</button>
     <button class="btn g" id="regen">全部重新產生</button>
     <span class="sp"></span>
     <button class="btn g" id="btnPrint">列印／另存 PDF</button>
@@ -1116,7 +1122,7 @@ function render(){
   $('pvPos').textContent='第 '+(pvIdx+1)+'／'+S.count+' 張・第 '+sheetsData[pvIdx].level+' 級';
   $('pvPrev').disabled=pvIdx===0;$('pvNext').disabled=pvIdx===S.count-1;
   $('pvInfo').textContent='A4 橫式・'+S.count+' 張・'+(S.style==='kid'?'兒童可愛':'長者清楚')+'風格';
-  $('levelHint').textContent='第 '+S.level+' 級：'+LEVEL_HINT[S.game][S.level];
+  document.querySelectorAll('.lv').forEach(b=>{b.querySelector('.ld').textContent=LEVEL_HINT[S.game][+b.dataset.l]});
   updateLabels();
 }
 const STEP_RANGE={gesture:[3,12],arrow:[3,12],find:[3,12],rhythm:[3,12],math:[3,16],stroop:[4,20]};
@@ -1148,8 +1154,8 @@ function setHot(){FINGERS.forEach(F=>{const on=$('dlg').open&&F.k===curPane;finE
 function openPane(k){
   const F=FINGERS.find(x=>x.k===k);curPane=k;
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==k);
-  $('dlgWho').textContent=F.who;$('dlgTitle').textContent=F.title;
-  const i=FINGERS.indexOf(F);$('fPrev').disabled=i===0;$('fNext').textContent=i===FINGERS.length-1?'預覽全部 ›':'下一指 ›';
+  const i=FINGERS.indexOf(F);$('dlgWho').textContent=F.who+'　'+(i+1)+'／'+FINGERS.length;$('dlgTitle').textContent=F.title;
+  $('fPrev').disabled=i===0;$('fPrev').textContent=i===0?'‹ 上一項':'‹ '+FINGERS[i-1].name;$('fNext').textContent=i===FINGERS.length-1?'預覽全部 ›':'下一項：'+FINGERS[i+1].name+' ›';
   if(!$('dlg').open){$('dlg').showModal();$('dlg').focus()}
   $('panel').scrollTop=0;if(k==='game'){const on=document.querySelector('.game.on');if(on)on.scrollIntoView({block:'nearest'})}setHot();
 }
@@ -1162,6 +1168,7 @@ $('dlgClose').addEventListener('click',()=>$('dlg').close());
 $('dlgToAll').addEventListener('click',openAll);
 $('btnAll').addEventListener('click',openAll);
 $('outClose').addEventListener('click',()=>$('dlgOut').close());
+$('outBack').addEventListener('click',()=>$('dlgOut').close());
 $('btnTips').addEventListener('click',()=>{$('dlgTips').showModal();$('dlgTips').focus()});
 $('tipsClose').addEventListener('click',()=>$('dlgTips').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
