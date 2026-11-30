@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雙手大腦紙本生成器｜描線・點點・手勢・節奏・找一找</title>
-<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本，九種玩法：鏡像描線、各走各的路、點點順序、手勢操、節奏拍拍、找一找、顏色字、算數指、箭頭指一指。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
+<meta name="description" content="產生 A4 雙手協調大腦遊戲紙本，十種玩法：鏡像描線、各走各的路、點點順序、手勢操、節奏拍拍、找一找、顏色字、算數指、箭頭指一指、輪流點。5 級難度、兒童與長者兩種風格，可下載可編輯 PPT 與 PDF。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23B3372B'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23fff' font-family='serif'%3E手%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -207,7 +207,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
 <body>
 <header class="mast">
   <h1><span class="big">雙手</span><span class="sub"><b>大腦紙本生成器</b><i>Bimanual Brain Sheets</i></span></h1>
-  <p>A4 橫式紙本，九種雙手協調與大腦運動玩法。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
+  <p>A4 橫式紙本，十種雙手協調與大腦運動玩法。<br>十根手指各管一項設定，點一根、調一樣，調好就下載。</p>
 </header>
 
 <div class="stage-wrap">
@@ -246,6 +246,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
           <button class="game" data-g="stroop"><b>雙手顏色字</b><small>看字的顏色決定哪隻手拍，字寫什麼不要管</small></button>
           <button class="game" data-g="math"><b>雙手算數指</b><small>兩手用手指比數字，有問號的手要自己算</small></button>
           <button class="game" data-g="arrow"><b>雙手箭頭指一指</b><small>兩手各指不同方向，空心箭頭要指相反</small></button>
+          <button class="game" data-g="trail"><b>雙手輪流點</b><small>左手點數字、右手點注音，1 → ㄅ → 2 → ㄆ 輪流</small></button>
         </div>
       </section>
 
@@ -279,7 +280,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
         <div class="row" data-for="dots"><label>每手點數</label><select id="dotN"></select></div>
         <div class="row" data-for="dots"><label>點的位置</label>
           <select id="dotPos"><option value="auto">跟著難度</option><option value="sym">左右對稱</option><option value="asym">左右不同</option></select></div>
-        <div class="row" data-for="gesture rhythm find stroop math arrow"><label>步數／拍數／格數</label><select id="steps"></select></div>
+        <div class="row" data-for="gesture rhythm find stroop math arrow trail"><label>步數／拍數／格數</label><select id="steps"></select></div>
         <div class="row" data-for="mirror diff dots"><label>兩手時序</label>
           <select id="timing"><option value="auto">跟著難度</option><option value="sync">同時</option><option value="alt">輪流</option><option value="cross">交錯（反方向）</option></select></div>
         <div class="row" data-for="mirror diff"><label>線條樣式</label>
@@ -301,7 +302,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.6}
       </section>
 
       <section class="pane" data-pane="icons">
-        <p class="lead" data-for="dots gesture rhythm find stroop math arrow">這個玩法沒有起點、終點圖案，這一項可以跳過。</p>
+        <p class="lead" data-for="dots gesture rhythm find stroop math arrow trail">這個玩法沒有起點、終點圖案，這一項可以跳過。</p>
         <div class="row" data-for="mirror diff"><label for="iconPair">起點／終點</label><select id="iconPair"></select></div>
         <div class="row" data-for="mirror diff"><label>換成自己的圖</label>
           <div class="upl">
@@ -442,7 +443,12 @@ const PRESET={
          2:{steps:6,same:false,hollow:0,timing:'sync'},
          3:{steps:8,same:false,hollow:0,timing:'sync'},
          4:{steps:8,same:false,hollow:.3,timing:'sync'},
-         5:{steps:12,same:false,hollow:.45,timing:'sync'}}
+         5:{steps:12,same:false,hollow:.45,timing:'sync'}},
+  trail:{1:{steps:4,mix:false,timing:'sync'},
+         2:{steps:6,mix:false,timing:'sync'},
+         3:{steps:8,mix:false,timing:'sync'},
+         4:{steps:8,mix:true,timing:'sync'},
+         5:{steps:11,mix:true,timing:'sync'}}
 };
 const LEVEL_HINT={
   mirror:['','左右對稱、轉 2 次彎、路很寬，兩手一起走','兩邊方向一樣（不是鏡子）、轉 4 次彎','右邊上下顛倒、轉 6 次彎、路變窄','上下顛倒、轉 9 次彎、路更窄','上下顛倒、轉 12 次彎、窄路，右手還要反方向走'],
@@ -453,10 +459,12 @@ const LEVEL_HINT={
   stroop:['','8 格、紅藍兩色，字和顏色一樣','12 格、紅藍綠三色，字和顏色一樣','12 格、三色，字和顏色不一樣（看顏色不看字）','16 格、四色，字和顏色不一樣','20 格、四色，字和顏色不一樣，★ 格還要反過來看字'],
   math:['','6 格，兩手比一樣的數字','6 格，左右手比不一樣的數字','8 格，右手要算：左手＋右手＝答案','10 格，左手或右手要算','12 格，加法、減法混著來'],
   arrow:['','4 步，兩手指一樣的方向','6 步，左右手指不一樣的方向','8 步，左右手指不一樣的方向','8 步，方向不一樣，空心箭頭要指相反方向','12 步，方向不一樣，空心箭頭更多'],
+  trail:['','數字、注音各 4 個，左邊數字、右邊注音','各 6 個，左邊數字、右邊注音','各 8 個，左邊數字、右邊注音','各 8 個，數字和注音混在兩邊，手要跨到另一邊','各 11 個，數字和注音混在兩邊'],
   find:['','每邊 4 樣、找 4 次，左右位置對稱','每邊 6 樣、找 5 次，左右位置不同','每邊 8 樣、找 6 次，左右位置不同','每邊 10 樣、找 7 次，左右手要找的順序不一樣','每邊 12 樣、找 8 次，左右手要找的順序不一樣']
 };
 const GESTURES=[['✊','石頭'],['✋','布'],['✌️','剪刀'],['👍','比讚'],['☝️','比一']];
 const STROOP=[['紅','#D7263D','左手拍'],['藍','#1B6FD1','右手拍'],['綠','#1E9E55','兩手一起拍'],['黃','#D99A00','拍拍手']];
+const ZHUYIN=Array.from('ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐ');
 const PICS=['🍎','🍌','🍇','🍊','🍉','🍓','🍍','🥝','🍑','🍒','🥕','🌽','🍆','🍅','🥦','🍄'];
 
 const S={
@@ -574,7 +582,7 @@ function genSheet(seed,level,idx){
   // 外框
   E.push({t:'rect',x:5,y:5,w:W-10,h:H-10,r:kid?8:3,stroke:kid?'#F4A93C':'#9FB3B7',sw:kid?1.2:.8,dash:kid?'3 2':null,fill:'none'});
   // 標題
-  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序',gesture:kid?'雙手猜拳操':'雙手手勢操',rhythm:kid?'雙手拍拍樂':'雙手節奏拍拍',find:kid?'雙手找一找':'雙手找一找',stroop:kid?'顏色變變變':'雙手顏色字',math:kid?'手指算一算':'雙手算數指',arrow:kid?'箭頭指一指':'雙手箭頭指一指'}[S.game];
+  const autoTitle={mirror:kid?'雙手一起走':'雙手鏡像描線',diff:kid?'左右手各走各的路':'雙手各走各的路',dots:kid?'雙手點點樂':'雙手點點順序',gesture:kid?'雙手猜拳操':'雙手手勢操',rhythm:kid?'雙手拍拍樂':'雙手節奏拍拍',find:kid?'雙手找一找':'雙手找一找',stroop:kid?'顏色變變變':'雙手顏色字',math:kid?'手指算一算':'雙手算數指',arrow:kid?'箭頭指一指':'雙手箭頭指一指',trail:kid?'輪流點點樂':'雙手輪流點'}[S.game];
   const title=(S.title||autoTitle);
   let tSize=kid?8.5:9.5;while(tSize>5.5&&textW(title,tSize)>150)tSize-=.25;
   E.push({t:'text',x:14,y:9.5+((kid?8.5:9.5)-tSize)*.6,w:152,h:13,text:title,size:+tSize.toFixed(2),bold:true,color:ink,maxLines:1});
@@ -593,7 +601,7 @@ function genSheet(seed,level,idx){
   E.push({t:'rect',x:HALF_R.x,y:HALF_R.y,w:HALF_R.w,h:HALF_R.h,r:kid?7:3,fill:halfFill(cR),stroke:'none'});
   E.push({t:'line',pts:[[W/2,HALF_L.y+2],[W/2,HALF_L.y+HALF_L.h-2]],color:'#C9D4D6',w:.6,dash:'2 2'});
   }
-  if(halves&&S.showHand){
+  if(halves&&S.showHand&&!(S.game==='trail'&&PRESET.trail[level].mix)){
     const hs=kid?5:5.6;
     E.push({t:'chip',x:HALF_L.x+HALF_L.w/2-17,y:HALF_L.y+3,w:34,h:10,text:'✋ 左手',size:hs,fill:cL,color:'#FFFFFF',bold:true});
     E.push({t:'chip',x:HALF_R.x+HALF_R.w/2-17,y:HALF_R.y+3,w:34,h:10,text:'右手 ✋',size:hs,fill:cR,color:'#FFFFFF',bold:true});
@@ -608,6 +616,7 @@ function genSheet(seed,level,idx){
   else if(S.game==='stroop'){genStroop(E,rng,level,info,kid)}
   else if(S.game==='math'){genMath(E,rng,level,info,kid)}
   else if(S.game==='arrow'){genArrow(E,rng,level,info,kid)}
+  else if(S.game==='trail'){genTrail(E,rng,level,info,kid)}
   else{genPaths(E,rng,level,timing,info,kid,idx)}
 
   // 說明文字
@@ -918,8 +927,33 @@ function genArrow(E,rng,level,info,kid){
   for(let i=0;i<n;i++){cell(i,L[i],S.colL,0);cell(i,R[i],S.colR,143)}
 }
 
+/* 輪流點：左手點數字、右手點注音，1→ㄅ→2→ㄆ 輪流（Trail Making B 的雙手版） */
+function genTrail(E,rng,level,info,kid){
+  const P=PRESET.trail[level],n=Math.min(12,+param('steps',level));
+  info.n=n;info.mix=P.mix;info.last=ZHUYIN[n-1];
+  const r=n>=11?7:8,minD=n<=6?30:n<=8?26:n<=10?23:21;
+  let top=GRID.y0+4;
+  if(P.mix){
+    E.push({t:'chip',x:W/2-62,y:48,w:60,h:9,text:'左手 → 點數字',size:4.4,fill:S.colL,color:'#FFFFFF',bold:true});
+    E.push({t:'chip',x:W/2+2,y:48,w:60,h:9,text:'右手 → 點注音',size:4.4,fill:S.colR,color:'#FFFFFF',bold:true});
+    top=GRID.y0+2;
+  }
+  const Lp=placeDots(rng,n,minD,r,top),Rp=placeDots(rng,n,minD,r,top).map(q=>[sameX(q[0]),q[1]]);
+  const nums=Array.from({length:n},(_,i)=>['n',String(i+1)]),zh=Array.from({length:n},(_,i)=>['z',ZHUYIN[i]]);
+  let Li,Ri;
+  if(P.mix){const all=shuffle(rng,nums.concat(zh));Li=all.slice(0,n);Ri=all.slice(n)}else{Li=shuffle(rng,nums);Ri=shuffle(rng,zh)}
+  // 「1」一定在左邊、放得下起點標籤的位置
+  const sp=chipSpot(Lp,r,-1);
+  let k=Li.findIndex(x=>x[1]==='1'&&x[0]==='n');
+  if(k<0){const j=Ri.findIndex(x=>x[1]==='1'&&x[0]==='n');[Li[sp.i],Ri[j]]=[Ri[j],Li[sp.i]]}else{[Li[sp.i],Li[k]]=[Li[k],Li[sp.i]]}
+  const dot=(q,it)=>{const col=it[0]==='n'?S.colL:S.colR;E.push({t:'num',cx:q[0],cy:q[1],r,fill:tint(col,.78),stroke:col,sw:1.1,text:it[1],size:it[0]==='n'?(kid?7:8)-(r<8?.8:0):(kid?6.6:7.4)-(r<8?.8:0),color:shade(col,.35),bold:true})};
+  Lp.forEach((q,i)=>dot(q,Li[i]));Rp.forEach((q,i)=>dot(q,Ri[i]));
+  E.push({t:'chip',x:Lp[sp.i][0]-CHIP_W/2,y:sp.y0,w:CHIP_W,h:CHIP_H,text:'起點',size:3.2,fill:S.colL,color:'#FFFFFF',bold:true});
+}
+
 function autoInstr(info,kid){
   const T=info.timing;
+  if(S.game==='trail')return'兩手輪流點：左手點數字、右手點注音。照 1 → ㄅ → 2 → ㄆ → 3 → ㄇ 的順序，一路點到 '+info.n+' 和 '+info.last+'。'+(info.mix?'注意，數字和注音混在兩邊，左手還是只點數字、右手只點注音，手要跨到另一邊去。':'熟了以後越點越快，或兩手各拿一支筆連起來。');
   if(S.game==='stroop')return'看「字的顏色」來動手'+(info.mis?'，字寫什麼不要管':'（這一級字和顏色一樣）')+'：照上面的對照，從第 1 格做到最後一格，邊做邊把顏色唸出來。'+(info.star?'有 ★ 的格子反過來，改看字。':'')+'請用彩色列印。';
   if(S.game==='math')return info.kinds[0]==='same'||info.kinds[0]==='show'?'照格子裡的數字，兩手同時用手指比出來：左手比左邊圈圈的數字、右手比右邊的。'+(info.kinds[0]==='show'?'注意，兩手的數字不一樣！':''):'兩手用手指比數字。圈圈裡是問號的那隻手要自己算，讓算式成立，算好了兩手同時比出來。';
   if(S.game==='arrow')return'照 1、2、3…的順序，兩手同時伸出食指，指向格子裡箭頭的方向：左手看左邊、右手看右邊。'+(info.same?'這一張兩手方向一樣。':'注意，兩手方向不一樣！')+(info.hollow?'空心的箭頭要指相反的方向。':'');
@@ -962,7 +996,7 @@ function wrapText(text,w,size,maxLines){
     let line='',lw=0;
     for(const ch of Array.from(par)){
       const cw=/[\x00-\x7F]/.test(ch)?size*.55:size*1.0;
-      if(lw+cw>w&&line&&!'，。、！？：；）」』'.includes(ch)){lines.push(line);line='';lw=0}
+      if(lw+cw>w&&line&&!'，。、！？：；）」』'.includes(ch)&&!(/[0-9]/.test(ch)&&/[0-9]$/.test(line))){lines.push(line);line='';lw=0}
       line+=ch;lw+=cw;
     }
     lines.push(line);
@@ -1080,9 +1114,9 @@ function buildHands(){
 }
 
 /* 每根手指目前的值 */
-const GAME_NAME={mirror:'鏡像描線',diff:'各走各的路',dots:'點點順序',gesture:'手勢操',rhythm:'節奏拍拍',find:'找一找',stroop:'顏色字',math:'算數指',arrow:'箭頭指一指'};
+const GAME_NAME={mirror:'鏡像描線',diff:'各走各的路',dots:'點點順序',gesture:'手勢操',rhythm:'節奏拍拍',find:'找一找',stroop:'顏色字',math:'算數指',arrow:'箭頭指一指',trail:'輪流點'};
 const ADV_KEYS=['turns','steps','seglen','mirrorType','diffKind','dotN','dotPos','timing'];
-const ADV_FOR={turns:'mirror diff',steps:'gesture rhythm find stroop math arrow',seglen:'mirror diff',mirrorType:'mirror',diffKind:'diff',dotN:'dots',dotPos:'dots',timing:'mirror diff dots'};
+const ADV_FOR={turns:'mirror diff',steps:'gesture rhythm find stroop math arrow trail',seglen:'mirror diff',mirrorType:'mirror',diffKind:'diff',dotN:'dots',dotPos:'dots',timing:'mirror diff dots'};
 function fingerVal(k){
   if(k==='game')return GAME_NAME[S.game];
   if(k==='level')return'第 '+S.level+' 級'+LEVEL_NAME[S.level];
@@ -1125,8 +1159,8 @@ function render(){
   document.querySelectorAll('.lv').forEach(b=>{b.querySelector('.ld').textContent=LEVEL_HINT[S.game][+b.dataset.l]});
   updateLabels();
 }
-const STEP_RANGE={gesture:[3,12],arrow:[3,12],find:[3,12],rhythm:[3,12],math:[3,16],stroop:[4,20]};
-const STEP_UNIT={gesture:' 步',arrow:' 步',find:' 次',rhythm:' 拍',math:' 格',stroop:' 格'};
+const STEP_RANGE={gesture:[3,12],arrow:[3,12],find:[3,12],rhythm:[3,12],math:[3,16],stroop:[4,20],trail:[3,12]};
+const STEP_UNIT={gesture:' 步',arrow:' 步',find:' 次',rhythm:' 拍',math:' 格',stroop:' 格',trail:' 個'};
 function fillSteps(){
   const r=STEP_RANGE[S.game];if(!r)return;
   const vs=[3,4,5,6,7,8,9,10,11,12,14,16,18,20].filter(n=>n>=r[0]&&n<=r[1]);
@@ -1228,7 +1262,7 @@ $('resetYes').addEventListener('click',()=>{
 $('regen').addEventListener('click',()=>{seeds=seeds.map(newSeed);render();toast('已重新產生 '+S.count+' 張')});
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
-const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序',gesture:'雙手手勢操',rhythm:'雙手節奏拍拍',find:'雙手找一找',stroop:'雙手顏色字',math:'雙手算數指',arrow:'雙手箭頭指一指'}[S.game])+'_第'+S.level+'級';
+const fileBase=()=>({mirror:'雙手鏡像描線',diff:'雙手各走各的路',dots:'雙手點點順序',gesture:'雙手手勢操',rhythm:'雙手節奏拍拍',find:'雙手找一找',stroop:'雙手顏色字',math:'雙手算數指',arrow:'雙手箭頭指一指',trail:'雙手輪流點'}[S.game])+'_第'+S.level+'級';
 
 /* 列印 */
 $('btnPrint').addEventListener('click',()=>{
